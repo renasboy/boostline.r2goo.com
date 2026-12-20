@@ -37,3 +37,16 @@
 @media(prefers-reduced-motion:reduce){.splash picture{animation:none}}
 
 .splash > picture,.splash > .splash-fallback{grid-area:1 / 1}
+/* A one-off trophy flourish only at the end of the twelve-circuit round. */
+.result.round-complete .result-icon{position:relative;isolation:isolate;font-size:clamp(54px,12vw,76px);line-height:1.1;margin-bottom:3px;filter:drop-shadow(0 3px 16px #f7d36555)}
+.result.round-complete:not([hidden]) .result-icon{animation:trophy-rise .64s cubic-bezier(.16,.85,.25,1) both}
+.result.round-complete .result-icon::before,
+.result.round-complete .result-icon::after{content:"";position:absolute;top:50%;left:50%;width:5px;height:8px;border-radius:2px;pointer-events:none;z-index:-1;opacity:0}
+.result.round-complete .result-icon::before{box-shadow:-45px -18px #f7d365,-33px -40px #52e0aa,17px -44px #f9e3a8,46px -14px #52e0aa,40px 20px #f7d365,-40px 26px #e6eedf}
+.result.round-complete .result-icon::after{box-shadow:-23px -51px #f7d365,36px -32px #e4f6ed,-50px 5px #52e0aa,49px 8px #f7d365,28px 42px #52e0aa,-25px 43px #f7d365}
+.result.round-complete:not([hidden]) .result-icon::before{animation:trophy-spark .64s ease-out both}
+.result.round-complete:not([hidden]) .result-icon::after{animation:trophy-spark .68s .02s ease-out both}
+@keyframes trophy-rise{0%{opacity:0;transform:translateY(14px) scale(.5) rotate(-8deg)}42%{opacity:1;transform:translateY(-5px) scale(1.13) rotate(4deg)}75%{transform:translateY(1px) scale(.97) rotate(-1deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes trophy-spark{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-12deg)}28%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55) rotate(24deg)}}
+@media(max-height:420px) and (orientation:landscape){.result.round-complete .result-icon{font-size:44px}}
+@media(prefers-reduced-motion:reduce){.result.round-complete:not([hidden]) .result-icon{animation:none}.result.round-complete .result-icon::before,.result.round-complete .result-icon::after{display:none;animation:none}}

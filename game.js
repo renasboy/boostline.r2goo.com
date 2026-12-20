@@ -30,6 +30,30 @@ function updateMotor(){
 function beep(f1,f2,dur=.15,volume=.07,shape='sine',delay=0){if(!sound||!ac||ac.state!=='running')return;let o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime+delay;o.type=shape;o.frequency.setValueAtTime(f1,now);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),now+dur);g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(volume,now+.015);g.gain.exponentialRampToValueAtTime(.001,now+dur);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+dur+.02)}
 // A short filtered throttle bark, layered over the low engine rumble.
 function rev(){if(!sound||!ac||ac.state!=='running')return;let o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),now=ac.currentTime,speed=Math.hypot(r.vx,r.vy);o.type='sawtooth';f.type='lowpass';f.frequency.value=620+speed*1.7;f.Q.value=.75;o.frequency.setValueAtTime(48+speed*.35,now);o.frequency.exponentialRampToValueAtTime(88+speed*.48,now+.055);o.frequency.exponentialRampToValueAtTime(55+speed*.37,now+.22);g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(.085,now+.018);g.gain.exponentialRampToValueAtTime(.001,now+.23);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+.25)}
+// Two pitched, filtered oscillators make a compact, friendly car horn.
+function hornBurst(delay,duration){
+ if(!sound||!ac||ac.state!=='running')return;
+ const now=ac.currentTime+delay,f=ac.createBiquadFilter(),g=ac.createGain();
+ f.type='lowpass';f.frequency.value=1180;f.Q.value=.7;
+ g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(.048,now+.017);
+ g.gain.setValueAtTime(.048,now+duration-.035);g.gain.exponentialRampToValueAtTime(.001,now+duration);
+ f.connect(g);g.connect(ac.destination);
+ for(const pitch of [349,438]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(pitch,now);o.frequency.exponentialRampToValueAtTime(pitch*.985,now+duration);o.connect(f);o.start(now);o.stop(now+duration+.01)}
+}
+function victoryRev(delay=0){
+ if(!sound||!ac||ac.state!=='running')return;
+ const now=ac.currentTime+delay,f=ac.createBiquadFilter(),g=ac.createGain();
+ f.type='lowpass';f.Q.value=.8;f.frequency.setValueAtTime(370,now);f.frequency.exponentialRampToValueAtTime(960,now+.15);f.frequency.exponentialRampToValueAtTime(450,now+.41);
+ g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(.065,now+.045);g.gain.exponentialRampToValueAtTime(.075,now+.16);g.gain.exponentialRampToValueAtTime(.001,now+.43);
+ f.connect(g);g.connect(ac.destination);
+ for(const [shape,ratio] of [['sawtooth',1],['triangle',.5]]){const o=ac.createOscillator();o.type=shape;o.frequency.setValueAtTime(62*ratio,now);o.frequency.exponentialRampToValueAtTime(142*ratio,now+.16);o.frequency.exponentialRampToValueAtTime(74*ratio,now+.42);o.connect(f);o.start(now);o.stop(now+.45)}
+}
+function finishCue(final){
+ // Both sounds celebrate every successful circuit, without changing medal logic.
+ if(final){hornBurst(0,.13);hornBurst(.18,.17);victoryRev(.40)}
+ else if((selected+round)%2===1){hornBurst(0,.13);hornBurst(.18,.17)}
+ else victoryRev();
+}
 function impact(){if(!sound||!ac||ac.state!=='running')return;beep(92,30,.23,.065,'triangle');const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),now=ac.currentTime;let b=ac.createBuffer(1,Math.floor(ac.sampleRate*.24),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);n.buffer=b;f.type='lowpass';f.frequency.value=900;g.gain.value=.12;n.connect(f);f.connect(g);g.connect(ac.destination);n.start(now);n.stop(now+.25)}
 function syncSound(){$('sound').textContent=sound?'🔊':'🔇';$('sound').title=sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'Mute sound':'Enable sound')}
 $('sound').onclick=()=>{sound=!sound;syncSound();save();if(sound){audioInit();setTimeout(()=>beep(540,720,.15),50)}else silenceMotor()};syncSound();
@@ -113,12 +137,12 @@ function endRace(){
  const speed=Math.hypot(r.vx,r.vy),direction=speed>1?Math.atan2(r.vy,r.vx):r.heading,tangent=r.track.angle(r.p.s),side=Math.sin(r.heading-tangent)||1;
  const travel=finished?cl(speed*.12,5,20):crash?cl(speed*.055,3,13):0;
  const turn=finished?Math.atan2(Math.sin(tangent-r.heading),Math.cos(tangent-r.heading)):crash?Math.sign(side)*(.9+Math.min(.6,speed/250)):0;
- ending={type:r.mode,x:r.x,y:r.y,heading:r.heading,dx:Math.cos(direction)*travel,dy:Math.sin(direction)*travel,turn,speed,elapsed:0,duration:finished?.48:crash?.65:.12,shown:false};
+ ending={type:r.mode,x:r.x,y:r.y,heading:r.heading,dx:Math.cos(direction)*travel,dy:Math.sin(direction)*travel,turn,speed,elapsed:0,duration:finished?.48:crash?.65:.12,shown:false,final};
  resultUntil=Infinity;
- if(finished){tactile([24,45,32]);award=medal(r.track,r.t);if(!records[r.track.id]||r.t<records[r.track.id]){records[r.track.id]=r.t;newBest=true}let key=r.track.layout+':'+r.track.id;if(!tierRecords[key]||r.t<tierRecords[key]){roundBest=!!tierRecords[key];tierRecords[key]=r.t}campaign=(selected+1)%circuits.length;campaignRound=round+(final?1:0);save();beep(330,440,.17,.07);beep(440,660,.19,.07,'sine',.17);beep(660,880,.25,.07,'sine',.34);if(final)beep(880,1100,.4,.055,'sine',.57)}
+ if(finished){tactile([24,45,32]);award=medal(r.track,r.t);if(!records[r.track.id]||r.t<records[r.track.id]){records[r.track.id]=r.t;newBest=true}let key=r.track.layout+':'+r.track.id;if(!tierRecords[key]||r.t<tierRecords[key]){roundBest=!!tierRecords[key];tierRecords[key]=r.t}campaign=(selected+1)%circuits.length;campaignRound=round+(final?1:0);save();finishCue(final)}
  else if(crash){tactile(85);impact();for(let i=0;i<24;i++){let a=Math.random()*Math.PI*2,v=10+Math.random()*45;particles.push({x:r.x+(Math.random()-.5)*8,y:r.y+(Math.random()-.5)*8,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.45+Math.random()*.32,color:i%3===0?'#aaa89c':'#d2b88a'})}}
  else beep(220,100,.35,.055,'triangle');
- $('result').classList.toggle('celebrate',finished);
+ $('result').classList.toggle('celebrate',finished);$('result').classList.toggle('round-complete',final);
  $('resultIcon').textContent=final?'🏆':finished?medals[award]:crash?'⚠':empty?'⚡':'⏱';
  $('resultTitle').textContent=final?'Round '+round+' complete!':finished?award[0].toUpperCase()+award.slice(1)+' medal!':crash?'Crashed!':empty?'Out of boosts':r.p.s/r.track.L>.90?'So close!':'Time expired';
  $('resultText').textContent=finished?r.t.toFixed(2)+' seconds'+(newBest?' · New best!':roundBest?' · Round best!':''):Math.floor(cl(r.p.s/r.track.L*100,0,99))+'% of circuit completed';
@@ -203,7 +227,7 @@ function frame(now){let dt=last?Math.min(.1,(now-last)/1000):0;last=now;if(r.mod
  let surface=surfaceAt(r.track,r.p.s,r.p.d)?.type;
  surfaceFeedback(dt,speed,surface);
  if(surface!=='mud'&&(r.p.d>17||r.flash>0||speed>30&&surface==='gravel')&&Math.random()<.75)particles.push({x:r.x-14*Math.cos(r.heading)+(Math.random()-.5)*8,y:r.y-14*Math.sin(r.heading)+(Math.random()-.5)*8,life:.45,color:r.p.d>17||surface==='gravel'?'#d2b88a':'#63ffbb'})}
- if(ending&&!ending.shown){ending.elapsed=Math.min(ending.duration,ending.elapsed+dt);if(ending.elapsed>=ending.duration){ending.shown=true;resultUntil=performance.now()+240;$('result').hidden=false}}
+ if(ending&&!ending.shown){ending.elapsed=Math.min(ending.duration,ending.elapsed+dt);if(ending.elapsed>=ending.duration){ending.shown=true;resultUntil=performance.now()+(ending.final&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?650:240);$('result').hidden=false}}
  particles=particles.filter(z=>{z.life-=dt;z.x+=(z.vx||0)*dt;z.y+=(z.vy||0)*dt;if(z.kind==='mud'){z.vx*=Math.pow(.15,dt);z.vy*=Math.pow(.15,dt)}return z.life>0}).slice(-220);marks=marks.filter(m=>{m.life-=dt;return m.life>0}).slice(-160);updateHUD();draw();requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{last=0;acc=0;if(document.hidden)silenceMotor()});
 const splash=$('splash'),splashArt=$('splashArt');

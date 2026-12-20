@@ -1,4 +1,4 @@
-BOOSTLINE — Version 0.12
+BOOSTLINE — Version 0.13
 ========================
 
 Original single-player static browser game. No backend, accounts,
@@ -50,6 +50,16 @@ Within a round, hazards are fixed between attempts and reloads.
 Time and boost allocations and medal goals are unchanged from 0.10.
 Existing campaign position, sound preference and personal bests
 remain available on the same origin when storage is enabled.
+
+VERSION 0.13
+* Successful circuits alternate a friendly two-part car horn and
+  a cheerful engine rev, respecting the existing sound toggle.
+* Completing all twelve circuits triggers a distinct trophy bounce
+  with mint and gold sparkles and a special horn/rev combination.
+* Round celebration plays briefly before advancing; reduced-motion
+  preferences suppress the animation. No additional messages or controls.
+* Core driving physics, circuits, artwork, progression and retry
+  behavior are unchanged.
 
 VERSION 0.12
 * Splash dismissal and retry/next-circuit navigation are silent.

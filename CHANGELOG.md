@@ -2,6 +2,17 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.13] — Horn, victory rev and round trophy
+
+### Added
+- Successful circuits alternate a cheerful two-part **honk-honk** and an engine rev.
+- Completing all twelve circuits triggers a distinct trophy celebration, with a small bounce and mint-and-gold sparkles.
+- A special horn-and-rev combination celebrates the end of a round.
+
+### Changed
+- The celebration plays briefly before advancing; reduced-motion preferences suppress the trophy animation.
+- Kept the interface minimal, without additional permanent controls or tutorial/near-miss messages.
+
 ## [0.12] — Separate navigation taps from racing taps
 
 ### Fixed
