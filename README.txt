@@ -1,4 +1,4 @@
-BOOSTLINE — Version 0.13
+BOOSTLINE — Version 0.14
 ========================
 
 Original single-player static browser game. No backend, accounts,
@@ -50,6 +50,24 @@ Within a round, hazards are fixed between attempts and reloads.
 Time and boost allocations and medal goals are unchanged from 0.10.
 Existing campaign position, sound preference and personal bests
 remain available on the same origin when storage is enabled.
+
+VERSION 0.14
+* Solid rail collision corridors on bridge decks and underpass
+  approaches. A truck cannot keep driving beside a bridge; it
+  crashes on the rail or at the blocked entrance. Short, in-place
+  crash animation prevents the vehicle from sliding off the deck.
+* Visible underpass barriers clarify the restricted path.
+* Normal off-road recovery remains unchanged everywhere else.
+* Removed the bright tap-triggered boost streak and green particles,
+  browser tap highlight, pulsing timer, screen-edge urgency glow,
+  and splash press-brightness effect. Timer warning is static amber;
+  audio countdown and boost bark remain.
+* The existing trophy flourish is a single, restrained animation
+  respecting reduced-motion preference. The visual changes reduce
+  unnecessary flashing; they are not medical or WCAG certification.
+* 84 gold-medal layout simulations, 168 naive strategy failures,
+  28 side-rail impacts, 14 blocked entries and 14 legal bridge passes
+  verified. Same circuit layouts, deadlines and boost budgets.
 
 VERSION 0.13
 * Successful circuits alternate a friendly two-part car horn and

@@ -117,11 +117,21 @@ export function makeTrack(track){
  const bounds={minX:Math.min(...path.map(p=>p.x)),maxX:Math.max(...path.map(p=>p.x)),minY:Math.min(...path.map(p=>p.y)),maxY:Math.max(...path.map(p=>p.y))};
  return {...track,path,L,point,angle,safe,nearest,bridges,bounds};
 }
+// A bridge has a real, solid corridor. Ordinary terrain still allows recovery.
+export const bridgeRailOffset=28;
+export const bridgeCenterLimit=20;
+export function bridgeAt(track,s){
+ for(const b of track.bridges){
+  if(Math.abs(s-b.over)<=b.half)return {bridge:b,kind:'over'};
+  if(Math.abs(s-b.under)<=b.underHalf)return {bridge:b,kind:'under'};
+ }
+ return null;
+}
 export function createRace(track){let {x,y}=track.path[0];return {track,x,y,vx:0,vy:0,fuel:track.boosts,t:0,p:track.nearest(x,y,0),mode:'ready',offtime:0,flash:0,stoppedFor:0,oilCarry:0,heading:track.angle(0)}}
 export function boost(r){if(!['ready','race'].includes(r.mode)||r.fuel===0)return false; r.mode='race';let a=r.track.angle(r.p.s);r.vx+=Math.cos(a)*57;r.vy+=Math.sin(a)*57;let speed=Math.hypot(r.vx,r.vy);if(speed>270){r.vx*=270/speed;r.vy*=270/speed}r.fuel--;r.flash=.23;return true}
 export function advance(r,dt){
  if(r.mode!=='race')return;
- let oldS=r.p.s;
+ let oldS=r.p.s,oldX=r.x,oldY=r.y,oldP=r.p;
  let speed=Math.hypot(r.vx,r.vy),a=r.track.angle(r.p.s),tx=Math.cos(a),ty=Math.sin(a),nx=-ty,ny=tx;
  let offset=(r.x-r.p.x)*nx+(r.y-r.p.y)*ny,vn=r.vx*nx+r.vy*ny;
  let z=surfaceAt(r.track,r.p.s,r.p.d),mix=z?blend(z,r.p.s):0;
@@ -136,6 +146,22 @@ export function advance(r,dt){
  let newAngle=speed>12?Math.atan2(r.vy,r.vx):r.track.angle(r.p.s);
  r.heading+=Math.atan2(Math.sin(newAngle-r.heading),Math.cos(newAngle-r.heading))*Math.min(1,dt*15);
  r.flash=Math.max(0,r.flash-dt);
+ // The rail applies on the deck and through the confined underpass.
+ // Checking the previous and current projections prevents skipping a rail at high speed.
+ if(r.track.bridges.length&&r.p.d>bridgeCenterLimit){
+  const before=bridgeAt(r.track,oldS),after=bridgeAt(r.track,r.p.s),hit=after||before;
+  if(hit){
+   if(!before&&oldP.d>bridgeCenterLimit){
+    // Approaching from outside the opening: stop at the entrance without snapping sideways.
+    r.x=oldX;r.y=oldY;r.p=oldP;
+   }else{
+    const f=bridgeCenterLimit/r.p.d;
+    r.x=r.p.x+(r.x-r.p.x)*f;r.y=r.p.y+(r.y-r.p.y)*f;
+    r.p=r.track.nearest(r.x,r.y,r.p.idx);
+   }
+   r.crashReason='bridge';r.bridgeImpact=hit.kind;r.mode='crash';return;
+  }
+ }
  if(r.p.d>62){r.mode='crash';return}
  if(r.p.s>=r.track.L-2&&r.p.d<24&&r.t<=r.track.limit+1e-8){r.t=Math.min(r.t,r.track.limit);r.mode='finish';return}
  if(r.t>=r.track.limit){r.mode='timeout';r.t=r.track.limit;return}

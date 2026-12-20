@@ -2,6 +2,27 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.14] — Bridge safety and restrained visual effects
+
+### Fixed
+- Added solid collision corridors and rails on elevated bridges and underpass approaches.
+- A truck can no longer drive beside a bridge as if floating in mid-air and then re-enter the road.
+- Excessive speed into a bridge boundary or an off-track bridge entrance now produces a rail collision and a short, in-place crash.
+- Normal off-road recovery remains available elsewhere on the track.
+- Added visible underpass barriers to clarify the restricted path.
+
+### Removed
+- Bright tap-triggered boost streaks and green boost particles.
+- Browser tap-highlight flash, pulsing timer, screen-edge urgency glow, and splash press-brightness effect.
+
+### Changed
+- Timer urgency uses a steady amber warning rather than a flashing screen effect.
+- Retained sound feedback and the countdown, with a restrained one-time trophy animation that respects reduced-motion preference.
+- These changes reduce unnecessary flashing; they are not formal photosensitivity or accessibility certification.
+
+### Validation
+- Verified 28 side-rail impacts, 14 blocked off-track entries and 14 legal bridge crossings, along with the 84 successful gold-medal and 168 unsuccessful naive-strategy trials.
+
 ## [0.13] — Horn, victory rev and round trophy
 
 ### Added
