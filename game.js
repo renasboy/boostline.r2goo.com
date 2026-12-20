@@ -231,17 +231,90 @@ function drawVictoryWave(alpha){
  ctx.fillStyle='#f1d8ae';ctx.fill();ctx.strokeStyle='#24342f';ctx.lineWidth=1.15;ctx.stroke();
  ctx.restore();
 }
+// A compact, dimensional top-down pickup. Its silhouette and wheel positions
+// keep the exact original racing footprint; body paint still reflects boosts.
+function drawTruckSprite(c,paint,damaged=false){
+ const rr=(x,y,w,h,r,color)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
+ const shape=(points,color)=>{c.fillStyle=color;c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);c.closePath();c.fill()};
+ const line=(x,y,x2,y2,color,width=.6)=>{c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()};
+ const grad=(x,y,x2,y2,stops,fallback)=>{const g=c.createLinearGradient?.(x,y,x2,y2);if(!g?.addColorStop)return fallback;for(const [at,color] of stops)g.addColorStop(at,color);return g};
+ c.save();c.lineJoin='round';c.lineCap='round';
+ // A tight contact shadow adds depth without adding a luminous halo.
+ rr(-17.4,-9,36,21.3,4.0,'rgba(9,17,20,.43)');
+ // Chunky tires with recessed sidewalls and short tread grooves.
+ for(const x of [-12.7,7.3])for(const side of [-1,1]){
+  const y=side<0?-12.1:6.5;
+  c.save();
+  if(damaged&&x>0&&side<0){c.translate(x+4,y+2.7);c.rotate(-.30);c.translate(-x-4,-y-2.7)}
+  rr(x,y,8.5,5.6,1.35,'#0c171c');
+  rr(x+.6,y+.55,7.3,4.5,1.05,grad(x,y,x,y+5.6,[[0,'#45525a'],[.46,'#202e34'],[1,'#0e191d']],'#29383d'));
+  for(const d of [1.8,4.1,6.4])line(x+d,y+.65,x+d-.25,y+4.85,'#111d23',.54);
+  c.restore();
+ }
+ // Lower chassis, dimensional silhouette, and animated green metal body.
+ rr(-17.6,-9.6,35.2,19.2,3.8,'#14352e');
+ rr(-17,-9,34,18,3.5,paint);
+ const bevel=grad(0,-9,0,9,[[0,'rgba(255,255,255,.31)'],[.27,'rgba(255,255,255,.055)'],[.62,'rgba(5,25,26,.07)'],[1,'rgba(5,25,26,.40)']],'rgba(10,38,33,.08)');
+ rr(-17,-9,34,18,3.5,bevel);
+ // Slim painted shoulder rails visually define the body panels.
+ line(-13.7,-8.15,13.2,-8.15,'rgba(226,255,228,.48)',.7);
+ line(-13.5,8.05,13.0,8.05,'rgba(9,51,43,.56)',.85);
+ // Open pickup bed: deep inner walls, dark textured floor and raised rails.
+ rr(-15.4,-6.8,11.2,13.6,1.45,'#193d37');
+ rr(-14.65,-5.7,9.7,11.4,.85,grad(-15,-6,-5,6,[[0,'#1b332f'],[.5,'#35564a'],[1,'#142d29']],'#29473d'));
+ for(const y of [-3.6,-1.2,1.2,3.6])line(-13.95,y,-5.8,y,'#486359',.5);
+ line(-14.8,-6.1,-4.9,-6.1,'rgba(179,235,201,.62)',.65);
+ line(-15.1,5.8,-5.0,5.8,'#122b29',.7);
+ // Separate roof, rear glass, side windows and raked front windshield.
+ rr(-4.3,-7.5,12.2,15,2.1,'#1a493e');
+ shape([[-3.65,-6.3],[-1.85,-5.4],[-1.85,5.4],[-3.65,6.3]],'#27444c');
+ shape([[-2,-6.4],[5.3,-6.4],[4.4,-4.85],[-1.6,-4.85]],'#223f47');
+ shape([[-2,6.4],[5.3,6.4],[4.4,4.85],[-1.6,4.85]],'#162e36');
+ rr(-1.85,-4.9,6.7,9.8,1.15,paint);
+ rr(-1.85,-4.9,6.7,9.8,1.15,grad(0,-5,0,5,[[0,'rgba(255,255,255,.34)'],[.57,'rgba(255,255,255,.05)'],[1,'rgba(8,32,28,.26)']],'rgba(255,255,255,.09)'));
+ line(-.7,-4.1,3.5,-4.1,'rgba(229,255,235,.60)',.65);
+ shape([[5.15,-6.2],[8.65,-5.2],[8.65,5.2],[5.15,6.2]],grad(5,-6,9,6,[[0,'#7896a0'],[.38,'#375d69'],[1,'#17343c']],'#375d69'));
+ line(5.8,-5.15,7.75,-4.65,'#abc3c4',.55);
+ line(5.6,-4.85,5.6,4.55,'rgba(174,217,219,.32)',.55);
+ // A sculpted bonnet with restrained highlights, two small mirrors and seams.
+ rr(9.1,-5.8,6.2,11.6,1.3,grad(9,-6,15,6,[[0,'rgba(246,255,218,.26)'],[.5,'rgba(255,255,255,.06)'],[1,'rgba(16,54,38,.22)']],'rgba(255,255,255,.08)'));
+ line(9.45,-5.5,14.4,-5.5,'rgba(216,255,224,.47)',.55);
+ line(9.5,5.55,14.3,5.55,'rgba(15,62,43,.39)',.6);
+ for(const side of [-1,1]){const y=side<0?-10.3:8.7;rr(5.0,y,2.6,1.65,.55,'#1c413c');line(5.6,y+.45,7.0,y+.45,'#87aaa0',.5)}
+ // Bumpers, tail lights, individual lamps and black grille assembly.
+ rr(-17.25,-7.1,1.9,14.2,.65,'#718580');
+ rr(-16.9,-6.95,2.2,3.8,.65,'#b34c47');rr(-16.9,3.15,2.2,3.8,.65,'#b34c47');
+ rr(-16.7,-6.4,1.25,2.8,.3,'#ec8e79');rr(-16.7,3.6,1.25,2.8,.3,'#ec8e79');
+ rr(15.15,-7.4,2.4,14.8,.9,'#354749');
+ rr(16.1,-6.6,1.15,13.2,.5,'#9bafa6');
+ rr(13.45,-7.1,3.15,4.45,.65,'#c7d9c9');rr(13.45,2.65,3.15,4.45,.65,'#c7d9c9');
+ line(14.05,-6.55,14.05,-3.15,'#edf4df',.6);line(14.05,3.2,14.05,6.6,'#edf4df',.6);
+ rr(14.9,-2.05,1.85,4.1,.55,'#172a2c');line(15.65,-1.5,15.65,1.5,'#7c938d',.5);
+ c.restore();
+}
+// Cache the tiny sprite at 4x resolution. An interpolated set of 33 paint
+// shades keeps the boost cue smooth without rebuilding detailed layers per frame.
+const truckSpriteCache=new Map();
+function cachedTruckSprite(damaged,amount){
+ const shade=damaged?-1:Math.round(cl(amount,0,1)*32),key=shade;
+ if(!truckSpriteCache.has(key)){
+  const sprite=document.createElement('canvas');sprite.width=168;sprite.height=120;
+  const c=sprite.getContext('2d');c.scale(4,4);c.translate(21,15);
+  drawTruckSprite(c,truckPaint(damaged,damaged?0:shade/32),damaged);
+  truckSpriteCache.set(key,sprite);
+ }
+ return truckSpriteCache.get(key);
+}
 function drawCar(alpha=1,trail=true){const pose=displayPose();ctx.save();ctx.globalAlpha=alpha;ctx.translate(pose.x,pose.y);ctx.rotate(pose.heading);ctx.scale(1.08,1.08);
- ctx.fillStyle='#0c191f';ctx.fillRect(-12,-12,9,5);ctx.fillRect(-12,7,9,5);ctx.fillRect(7,7,8,5);if(pose.damaged){ctx.save();ctx.translate(11,-9);ctx.rotate(-.27);ctx.fillRect(-4,-3,8,5);ctx.restore()}else ctx.fillRect(7,-12,8,5);
- ctx.fillStyle=truckPaint(pose.damaged,!ending&&!reducedMotion()?boostPaint:0);ctx.beginPath();ctx.roundRect(-17,-9,34,18,5);ctx.fill();ctx.fillStyle='#183d43';ctx.beginPath();ctx.roundRect(-2,-6,9,12,2);ctx.fill();ctx.fillStyle='#b9ccba';ctx.fillRect(12.5,-7,4,5);ctx.fillRect(12.5,2,4,5);
+ ctx.drawImage(cachedTruckSprite(pose.damaged,!ending&&!reducedMotion()?boostPaint:0),-21,-15,42,30);
  // The lamp lenses and their tiny warm spill are a little easier to read on phones.
  const celebration=trail?headlightPulse():0;
  if(celebration>.005){
   ctx.save();ctx.globalAlpha=alpha*celebration*.43;ctx.fillStyle='#dec58e';
   for(const y of [-7,2]){ctx.beginPath();ctx.roundRect(15,y-.9,8,6.8,3);ctx.fill()}
-  ctx.globalAlpha=alpha*celebration*.83;ctx.fillStyle='#ffe9b7';ctx.fillRect(12.5,-7,4,5);ctx.fillRect(12.5,2,4,5);ctx.restore();
- }ctx.fillStyle='#ff7777';ctx.fillRect(-16,-7,3,4);ctx.fillRect(-16,3,3,4);
- if(coating?.type==='mud'){ctx.fillStyle='#77563f';ctx.globalAlpha=alpha*cl(coating.life/1.65,0,.8);ctx.fillRect(-14,-7,4,2);ctx.fillRect(-10,5,3,2);ctx.fillRect(-15,3,3,2);ctx.globalAlpha=alpha}
+  ctx.globalAlpha=alpha*celebration*.83;ctx.fillStyle='#ffe9b7';ctx.fillRect(13.45,-7.1,3.15,4.45);ctx.fillRect(13.45,2.65,3.15,4.45);ctx.restore();
+ }
+ if(coating?.type==='mud'){ctx.fillStyle='#77563f';ctx.globalAlpha=alpha*cl(coating.life/1.65,0,.8);ctx.fillRect(-14,-7,4,2);ctx.fillRect(-10,5,3,2);ctx.fillRect(-15,3,3,2);ctx.fillRect(10,5,3,1.6);ctx.globalAlpha=alpha}
  if(pose.damaged){ctx.strokeStyle='#294844';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(15,-7);ctx.lineTo(9,-3);ctx.lineTo(12,1);ctx.lineTo(8,7);ctx.stroke();ctx.fillStyle='#a1aca2';ctx.fillRect(14,-6,3,4)}
  if(trail)drawVictoryWave(alpha);
  ctx.restore()

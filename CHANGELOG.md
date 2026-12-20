@@ -1,6 +1,36 @@
 # Boostline — Changelog
 
-All notable changes to Boostline are documented here.
+All notable changes to Boostline, from the first retained prototype (v0.4) to the final v1.0 release.
+
+This history was reconstructed from the game's development conversation and release descriptions. It is not a source-code diff or an exact Git history. Version numbers follow the original downloadable releases; the later vehicle-art revision keeps the same v1.0 label.
+
+## [1.0] — Stable release
+
+### Added
+- Final browser-tab favicon and mobile home-screen shortcut icon featuring the green pickup.
+- Polished document metadata, explicit release-version metadata, publishing instructions, privacy and local-storage notes, and development history.
+- Complete standalone HTML and self-contained ZIP publishing package, with no build step or external dependencies.
+
+### Changed
+- Froze the tested v0.16 gameplay, progression, obstacles, interface and sound design for the first stable release.
+- Refined the main pickup graphic in a subsequent revision under the same 1.0 version number:
+  - Shaded metallic bodywork, raised side rails, sculpted bonnet and separate panels give the truck depth.
+  - Recessed open pickup bed with ridges, cab, windshield, side and rear glass.
+  - Chunky tires with recessed sidewalls and tread grooves, mirrors, bumpers, grille, separate headlights and tail lamps.
+  - Tight contact shadow beneath the vehicle.
+  - Cached high-resolution sprite variants for efficient mobile rendering and smooth green paint feedback.
+- Updated the browser and shortcut icons to match the redesigned truck.
+
+### Preserved
+- Original driving footprint, collision physics, twelve circuits, round progression, medals, time limits and boost budgets.
+- The darker-green boost cue, visible crash damage, mud marks, victory wave, synchronized headlights, horn and three-part victory rev.
+- Existing browser-local progress and sound preference on the same origin.
+- Mobile-first, single-player design: no accounts, ads, purchases, multiplayer, currencies or upgrades.
+
+### Validation
+- Final regression checks covered driving, campaign advancement, bridge collisions, boost exhaustion, retry, saved progress, audio scheduling, reduced-motion behavior, and mobile-sized canvas rendering.
+- Recorded engine tests completed 84 gold-medal circuit/layout runs, while all 168 rapid-tap and stop-and-go trials failed as intended.
+- Real-device testing on the target mobile and desktop browsers remains recommended before public hosting.
 
 ## [0.16] — Richer paint and victory personality
 
@@ -218,3 +248,15 @@ All notable changes to Boostline are documented here.
 ### Distribution
 - Standalone downloadable HTML and static publishing ZIP with HTML, CSS, JavaScript and instructions.
 - No server-side gameplay, database, external libraries, game-engine dependency, networked players or user accounts.
+
+---
+
+## Design principles preserved throughout development
+
+- One-tap gameplay: no manual steering, upgrades, power-ups or currencies.
+- Mobile-first screen use, accessible on desktop too.
+- Challenge comes from speed, boost timing, momentum, curves, time limits and the road surface.
+- Clear feedback through the truck, road, sound and short celebrations rather than a cluttered interface.
+- Predictable challenges and instant, frictionless retries.
+- Standalone static publishing, with no backend, accounts, social features or online competition.
+- Progress and records stay in the player's browser.
