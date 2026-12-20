@@ -2,6 +2,26 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.9] — Progressive road hazards
+
+### Added
+- Road obstacles introduced only after completing the first twelve clean circuits:
+  - Round 1 (levels 1–12): clean road.
+  - Round 2 (levels 13–24): oil puddles that reduce grip.
+  - Round 3 (levels 25–36): gravel joins oil and costs momentum.
+  - Round 4 (levels 37–48): wet-road sections add sustained low grip.
+  - Round 5 onward: an extra oil patch and rotating mastery layouts.
+- Distinct tire-slip, gravel-crunch and wet-road audio, with dust and spray feedback.
+- Three deterministic mastery layouts, with capped time and boost difficulty so the game remains beatable indefinitely.
+- Layout-specific medal tuning and saved round/circuit progress.
+
+### Removed
+- The redundant **START** word; checkered start and finish markings remain.
+
+### Changed
+- Increased the challenge of replaying the same circuits through cumulative surface hazards, not new steering commands or power-ups.
+- Kept hazard positions fixed within each layout so players can learn and improve through retries.
+
 ## [0.8] — Harder rounds, rougher engine and visible crashes
 
 ### Added

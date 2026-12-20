@@ -15,24 +15,56 @@ export const tracks=[
 export const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Per-circuit, simulated difficulty tiers: [deadline, boosts, gold, silver].
 const roundTuning={
- launch:[[9,7,5.7,7.1],[8,6,5.6,6.8],[7,5,5.8,6.4]],
- sweeper:[[7.8,6,5.2,6.5],[7.2,5,5.5,6.4],[6.8,4,6.0,6.4]],
- momentum:[[10.2,9,8.0,9.2],[9.7,8,7.9,8.8],[9.1,7,7.8,8.5]],
- hairpin:[[11.7,11,10.0,11.0],[11.3,10,10.0,10.7],[10.8,9,9.9,10.4]],
- overpass:[[10.8,11,9.3,10.2],[10.5,10,9.3,10.0],[10.1,9,9.5,9.8]],
- canyon:[[11.3,11,9.8,10.6],[11.0,10,10.1,10.6],[10.7,9,10.1,10.4]],
- chicane:[[11.1,11,9.4,10.4],[10.7,10,9.3,10.0],[10.3,9,9.4,9.9]],
- switchbacks:[[12.2,13,11.1,11.8],[11.9,12,11.0,11.5],[11.5,11,10.9,11.2]],
- viaduct:[[16.1,14,14.0,15.1],[15.8,13,14.6,15.2],[15.2,13,14.5,14.9]],
- crossfire:[[15,15,13.7,14.5],[14.6,14,13.5,14.1],[14.2,13,13.3,13.8]],
- technical:[[15.7,14,14.0,15.0],[15.4,13,14.4,15.0],[15.0,13,14.3,14.7]],
- finale:[[15.4,16,13.8,14.7],[15.1,15,13.7,14.4],[14.8,14,13.6,14.1]]
+ launch:[[9.0,7,5.7,7.1],[8.0,6,5.9,6.8],[7.0,5,6.5,6.7],[7.0,5,6.3,6.5],[7.0,5,5.9,6.4],[7.0,5,6.4,6.6]],
+ sweeper:[[7.8,6,5.2,6.5],[7.2,5,5.7,6.4],[6.8,5,6.0,6.4],[6.8,5,6.0,6.4],[6.8,5,6.0,6.4],[6.8,5,6.0,6.4]],
+ momentum:[[10.2,9,8.0,9.2],[9.7,8,7.9,8.8],[9.2,7,8.2,8.5],[9.2,7,8.2,8.5],[9.2,7,8.1,8.5],[9.2,7,8.6,8.8]],
+ hairpin:[[11.7,11,10.2,11.0],[11.4,10,10.2,10.7],[11.2,10,10.2,10.4],[11.2,10,10.5,10.7],[11.2,10,10.7,10.9],[11.2,10,10.5,10.7]],
+ overpass:[[10.8,11,9.3,10.2],[10.5,10,9.3,10.0],[10.2,10,9.5,9.8],[10.2,10,9.6,9.8],[10.2,10,9.5,9.8],[10.2,10,9.5,9.8]],
+ canyon:[[11.5,11,9.8,10.6],[11.3,10,10.1,10.6],[11.1,10,10.1,10.4],[11.1,10,10.5,10.7],[11.1,10,10.6,10.8],[11.1,10,10.1,10.4]],
+ chicane:[[11.1,11,9.4,10.4],[10.7,10,9.3,10.0],[10.5,9,9.7,9.9],[10.5,9,10.0,10.2],[10.5,9,9.4,9.9],[10.5,9,9.7,9.9]],
+ switchbacks:[[12.2,13,11.1,11.8],[11.9,12,11.0,11.5],[11.5,11,10.9,11.2],[11.5,11,10.9,11.2],[11.5,11,10.9,11.2],[11.5,11,11.0,11.2]],
+ viaduct:[[16.1,14,14.0,15.1],[15.9,13,14.6,15.2],[15.7,13,14.5,14.9],[15.7,13,14.7,14.9],[15.7,13,15.1,15.3],[15.7,13,14.9,15.1]],
+ crossfire:[[15.0,15,13.7,14.5],[14.6,14,13.5,14.1],[14.2,13,13.3,13.8],[14.2,13,13.4,13.8],[14.2,13,13.3,13.8],[14.2,13,13.3,13.8]],
+ technical:[[15.8,14,14.2,15.0],[15.6,14,14.5,15.0],[15.4,14,14.5,14.7],[15.4,14,14.8,15.0],[15.4,14,14.3,14.7],[15.4,14,14.3,14.7]],
+ finale:[[15.4,16,13.8,14.7],[15.1,15,13.7,14.4],[14.8,14,13.7,14.1],[14.8,14,13.7,14.1],[14.8,14,13.6,14.1],[14.8,14,13.8,14.1]]
 };
+// Hazards stay fixed for a given round and circuit, including every retry.
+const surfaces={
+ oil:{grip:.53,drag:0,length:42,preferred:132},
+ gravel:{grip:.91,drag:17,length:52,preferred:188},
+ wet:{grip:.72,drag:3,length:72,preferred:145}
+};
+export function hazardLayout(round){return round<5?round:5+(round-5)%3}
+export function makeHazards(track,round){
+ const layout=hazardLayout(round);if(layout===1)return [];
+ const plans=[['oil',.5]];if(layout>=3)plans.push(['gravel',.26]);if(layout>=4)plans.push(['wet',.79]);if(layout>=5)plans.push(['oil',.65]);
+ // Learned positions remain for rounds 2–4. Master layouts rearrange hazards.
+ const variants=[[.42,.19,.80,.62],[.68,.37,.19,.86],[.27,.55,.80,.43]];
+ const zones=[];
+ for(let i=0;i<plans.length;i++){
+  const [type,fraction]=plans[i],surface=surfaces[type],half=surface.length*(track.id==='technical'?.75:1)/2,goal=layout>=5?variants[layout-5][i]:fraction;
+  let best=null,score=Infinity;
+  for(let at=half+65;at<track.L-half-65;at+=5){
+   if(zones.some(z=>at+half+48>z.start&&at-half-48<z.end))continue;
+   if(track.bridges.some(b=>Math.abs(at-b.under)<half+b.underHalf+18||Math.abs(at-b.over)<half+b.half+18))continue;
+   const safe=track.safe(at),value=Math.abs(at/track.L-goal)*3+Math.abs(safe-surface.preferred)/95+(type!=='gravel'&&safe>188?.5:0);
+   if(value<score){score=value;best=at}
+  }
+  if(best!==null)zones.push({type,start:best-half,end:best+half,grip:surface.grip,drag:surface.drag});
+ }
+ return zones.sort((a,b)=>a.start-b.start);
+}
+export function surfaceAt(track,s,d=0){
+ if(d>24)return null;
+ return track.hazards?.find(z=>s>=z.start&&s<=z.end)||null;
+}
+function blend(z,s){return Math.max(0,Math.min(1,(s-z.start)/6,(z.end-s)/6))}
+export function roadGrip(track,s,d=0){const z=surfaceAt(track,s,d);return z?1-(1-z.grip)*blend(z,s):1}
 export function roundTrack(track,round){
- const tier=cl(Math.floor(Number(round)||1),1,4);
- if(tier===1)return {...track,tier};
- const [limit,boosts,gold,silver]=roundTuning[track.id][tier-2];
- return {...track,limit,boosts,gold,silver,tier};
+ const tier=cl(Math.floor(Number(round)||1),1,4),layout=hazardLayout(Math.max(1,Math.floor(Number(round)||1))),hazards=makeHazards(track,layout);
+ if(tier===1)return {...track,tier,layout,hazards};
+ const [limit,boosts,gold,silver]=roundTuning[track.id][layout-2];
+ return {...track,limit,boosts,gold,silver,tier,layout,hazards};
 }
 
 export function makeTrack(track){
@@ -64,8 +96,9 @@ export function advance(r,dt){
  let oldS=r.p.s;
  let speed=Math.hypot(r.vx,r.vy),a=r.track.angle(r.p.s),tx=Math.cos(a),ty=Math.sin(a),nx=-ty,ny=tx;
  let offset=(r.x-r.p.x)*nx+(r.y-r.p.y)*ny,vn=r.vx*nx+r.vy*ny;
- let strength=260*cl(1-Math.max(0,r.p.d-17)/70,.3,1),force=cl(-30*offset-7*vn,-strength,strength);
- let friction=11+.045*speed+(r.p.d>17?48+1.1*(r.p.d-17)+.45*speed:0);
+ let grip=roadGrip(r.track,r.p.s,r.p.d),z=surfaceAt(r.track,r.p.s,r.p.d);
+ let strength=260*cl(1-Math.max(0,r.p.d-17)/70,.3,1)*grip,force=cl((-30*offset-7*vn)*grip,-strength,strength);
+ let friction=11+.045*speed+(z?z.drag*blend(z,r.p.s):0)+(r.p.d>17?48+1.1*(r.p.d-17)+.45*speed:0);
  let dv=Math.min(speed,friction*dt);if(speed>0){r.vx*=1-dv/speed;r.vy*=1-dv/speed}
  r.vx+=nx*force*dt;r.vy+=ny*force*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;r.p=r.track.nearest(r.x,r.y,r.p.idx);r.t+=dt;
  if(r.p.d>17)r.offtime+=dt;
@@ -80,5 +113,5 @@ export function advance(r,dt){
  r.stoppedFor=stopped?r.stoppedFor+dt:0;
  if(r.stoppedFor>=.55){r.mode='empty';r.vx=0;r.vy=0;}
 }
-export function target(r){let s=Math.hypot(r.vx,r.vy),a=210;for(let d=0;d<Math.max(85,s*.9);d+=5)a=Math.min(a,r.track.safe(r.p.s+d));return a}
+export function target(r){let s=Math.hypot(r.vx,r.vy),a=210;for(let d=0;d<Math.max(85,s*.9);d+=5)a=Math.min(a,r.track.safe(r.p.s+d)*Math.sqrt(roadGrip(r.track,r.p.s+d)));return a}
 export function medal(track,t){return t<=track.gold?'gold':t<=track.silver?'silver':t<=track.limit?'bronze':null}
