@@ -2,6 +2,26 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.8] — Harder rounds, rougher engine and visible crashes
+
+### Added
+- Repeating campaigns that offer tighter, circuit-specific time limits and fewer boosts after each twelve-level round.
+- Progressively harder medal goals, with an initially capped mastery tier after round 4.
+- Rougher motor rumble and throttle bark, tire-skid audio and impact thud.
+- Visible bonnet/wheel crash damage, a short crash slide and dust, without an explosion.
+- Finish coast-down and medal celebration.
+
+### Changed
+- A run ends early when no boosts remain **and** the truck has actually stopped; a still-moving truck can finish on momentum.
+- Round 1 retains the familiar v0.7 circuits, driving behavior and initial budgets.
+- Extended local persistence to remember both round and circuit while preserving existing personal bests.
+
+### Removed
+- The redundant **FINISH** word, keeping the checkered finish line.
+
+### Validation
+- All 48 initial circuit/tier combinations were verified with successful gold-medal runs; rapid-tap and stop-and-go strategies failed all combinations.
+
 ## [0.7] — Twelve circuits, natural difficulty and immersive fullscreen
 
 ### Added

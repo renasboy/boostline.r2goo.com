@@ -1,65 +1,60 @@
-BOOSTLINE — Version 0.7
-========================
+BOOSTLINE — Version 0.8
+=======================
 
-A standalone, single-player, static browser game. No backend, database,
-accounts, multiplayer, API keys, build step or external dependencies.
+An original, single-player, static browser game. No backend, accounts,
+multiplayer, API keys, build step or external dependencies.
 
-PUBLISH
-1. Extract the ZIP, then upload the files together to your static web
-   hosting folder. index.html is the game's entry point.
-2. Open the public HTTPS address on your phone or desktop browser.
-
-PLAY LOCALLY
-Open the separate standalone HTML file in a browser. Alternatively,
-run a local server from the extracted ZIP folder:
+PLAY
+Open boostline-v0.8.html directly in a modern browser.
+Or extract boostline-v0.8.zip and serve the files together, for example:
     python3 -m http.server 8000
 Then open http://localhost:8000.
 
+PUBLISH
+Extract the ZIP and upload all files together to a static web host.
+index.html is the game's entry point. Use HTTPS for mobile players.
+
 CONTROLS
 Tap anywhere on the game screen, or press Space on desktop.
-The first tap starts a race. Further taps boost the car.
-Coast into corners, conserve your boosts, and beat the clock.
-After a failure, tap to retry. After completing a level, tap to see
-the next circuit, then tap to race it.
-Sound and fullscreen commands sit in the single top HUD.
+The first tap starts the race. Further taps boost the car.
+Coast into corners, conserve your boosts and beat the clock.
+Tap after the result to retry or advance. The single compact HUD
+contains sound and fullscreen controls.
 
 CAMPAIGN — 12 CIRCUITS
-1. Launch
-2. Sweeper
-3. Momentum
-4. Hairpin
-5. Overpass
-6. Canyon
-7. Chicane
-8. Switchbacks
-9. Viaduct
-10. Crossfire
-11. Technical
-12. Finale
+Launch, Sweeper, Momentum, Hairpin, Overpass, Canyon, Chicane,
+Switchbacks, Viaduct, Crossfire, Technical and Finale.
 
-The six original layouts are retained, with a reordered campaign and
-rebalanced deadlines. Six new layouts expand the campaign. All core
-driving physics are unchanged. Circuit progression, best times, and
-sound preferences are saved locally when browser storage is available.
-Version 0.7 uses track-based campaign saving; existing personal best
-records remain intact, and new early circuits are available.
-Completing the last circuit lets you start the campaign again.
+Round 1 retains the version 0.7 circuit layouts, deadlines,
+boost allowances, and driving physics. Completing all 12 circuits
+advances to the next round with circuit-specific tighter deadlines
+and fewer boosts. Round 4 is the mastery tier; later rounds retain
+that tier's limits so difficulty doesn't escalate indefinitely.
+The round and circuit are saved locally, when browser storage is
+available. Legacy v0.7 circuit progress and personal bests migrate
+automatically on the same origin. No account is needed.
 
-FULLSCREEN & FEEDBACK
-Fullscreen and the expanded fallback use a compact HUD overlay and fit
-the circuit more closely to the screen. The sound toggle enables boost,
-engine, skid, countdown and result sounds. The last three seconds
-have rising countdown tones and a subtle warning glow. Skid marks
-and dust are purely visual and do not alter the physics.
+VERSION 0.8
+* Checkered finish stays; FINISH text removed.
+* Tighter campaign rounds and medal goals.
+* Rougher engine rumble and throttle bark, tyre skid and impact thud.
+* Crash slide, visible bonnet/wheel damage and dust, without explosion.
+* Car coasts to a stop after a successful finish and medal celebrates.
+* No boosts left: race ends when the car has actually stopped.
+  A rolling car can still finish using its remaining momentum.
+* Round transitions and all core controls stay single-tap.
+
+VALIDATION
+All 48 circuit/tier combinations tested with automated gold-medal
+runs. Rapid-tap and stop-and-go trials fail in every combination.
+UI tests cover crash animation, early boost exhaustion, retry,
+medal, round advancement, local persistence, sound graph, and
+portrait/fullscreen canvas rendering. Real-device sound and
+difficulty feel still need human playtesting.
 
 SOURCE
 index.html - game interface
-style.css  - responsive layout
-engine.js  - circuit definitions and unchanged core driving physics
-game.js    - drawing, controls, sound, medals and campaign progress
-package.json - JavaScript module configuration for local development
-
-All twelve circuits were validated with automated driving simulations,
-including branching checks on overpasses and attainable gold medals.
-Campaign UI logic and portrait/fullscreen painting were tested locally.
-Difficulty and sound balance still require real-device playtesting.
+style.css - responsive layout
+engine.js - circuit definitions, rounds and driving physics
+game.js - drawing, controls, audio, results and campaign progress
+package.json - JavaScript module configuration

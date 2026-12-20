@@ -13,6 +13,28 @@ export const tracks=[
 {"id":"finale","name":"Finale","difficulty":"Expert","limit":15.7,"boosts":17,"gold":14,"silver":15,"theme":["#34313e","#675870","#8c7265"],"nodes":[[65,375],[190,365],[280,280],[350,200],[430,110],[550,65],[640,110],[620,195],[510,220],[400,185],[310,125],[205,65],[100,80],[65,165],[150,250],[270,280],[380,350],[520,365],[650,295],[650,210]]}
 ];
 export const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Per-circuit, simulated difficulty tiers: [deadline, boosts, gold, silver].
+const roundTuning={
+ launch:[[9,7,5.7,7.1],[8,6,5.6,6.8],[7,5,5.8,6.4]],
+ sweeper:[[7.8,6,5.2,6.5],[7.2,5,5.5,6.4],[6.8,4,6.0,6.4]],
+ momentum:[[10.2,9,8.0,9.2],[9.7,8,7.9,8.8],[9.1,7,7.8,8.5]],
+ hairpin:[[11.7,11,10.0,11.0],[11.3,10,10.0,10.7],[10.8,9,9.9,10.4]],
+ overpass:[[10.8,11,9.3,10.2],[10.5,10,9.3,10.0],[10.1,9,9.5,9.8]],
+ canyon:[[11.3,11,9.8,10.6],[11.0,10,10.1,10.6],[10.7,9,10.1,10.4]],
+ chicane:[[11.1,11,9.4,10.4],[10.7,10,9.3,10.0],[10.3,9,9.4,9.9]],
+ switchbacks:[[12.2,13,11.1,11.8],[11.9,12,11.0,11.5],[11.5,11,10.9,11.2]],
+ viaduct:[[16.1,14,14.0,15.1],[15.8,13,14.6,15.2],[15.2,13,14.5,14.9]],
+ crossfire:[[15,15,13.7,14.5],[14.6,14,13.5,14.1],[14.2,13,13.3,13.8]],
+ technical:[[15.7,14,14.0,15.0],[15.4,13,14.4,15.0],[15.0,13,14.3,14.7]],
+ finale:[[15.4,16,13.8,14.7],[15.1,15,13.7,14.4],[14.8,14,13.6,14.1]]
+};
+export function roundTrack(track,round){
+ const tier=cl(Math.floor(Number(round)||1),1,4);
+ if(tier===1)return {...track,tier};
+ const [limit,boosts,gold,silver]=roundTuning[track.id][tier-2];
+ return {...track,limit,boosts,gold,silver,tier};
+}
+
 export function makeTrack(track){
  const path=[];let L=0;const nodes=track.nodes;
  function curve(a,b,c,d,t){let t2=t*t,t3=t2*t;return [0,1].map(k=>.5*(2*b[k]+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3))}
@@ -35,10 +57,11 @@ export function makeTrack(track){
  const bounds={minX:Math.min(...path.map(p=>p.x)),maxX:Math.max(...path.map(p=>p.x)),minY:Math.min(...path.map(p=>p.y)),maxY:Math.max(...path.map(p=>p.y))};
  return {...track,path,L,point,angle,safe,nearest,bridges,bounds};
 }
-export function createRace(track){let {x,y}=track.path[0];return {track,x,y,vx:0,vy:0,fuel:track.boosts,t:0,p:track.nearest(x,y,0),mode:'ready',offtime:0,flash:0,heading:track.angle(0)}}
+export function createRace(track){let {x,y}=track.path[0];return {track,x,y,vx:0,vy:0,fuel:track.boosts,t:0,p:track.nearest(x,y,0),mode:'ready',offtime:0,flash:0,stoppedFor:0,heading:track.angle(0)}}
 export function boost(r){if(!['ready','race'].includes(r.mode)||r.fuel===0)return false; r.mode='race';let a=r.track.angle(r.p.s);r.vx+=Math.cos(a)*57;r.vy+=Math.sin(a)*57;let speed=Math.hypot(r.vx,r.vy);if(speed>270){r.vx*=270/speed;r.vy*=270/speed}r.fuel--;r.flash=.23;return true}
 export function advance(r,dt){
  if(r.mode!=='race')return;
+ let oldS=r.p.s;
  let speed=Math.hypot(r.vx,r.vy),a=r.track.angle(r.p.s),tx=Math.cos(a),ty=Math.sin(a),nx=-ty,ny=tx;
  let offset=(r.x-r.p.x)*nx+(r.y-r.p.y)*ny,vn=r.vx*nx+r.vy*ny;
  let strength=260*cl(1-Math.max(0,r.p.d-17)/70,.3,1),force=cl(-30*offset-7*vn,-strength,strength);
@@ -51,7 +74,11 @@ export function advance(r,dt){
  r.flash=Math.max(0,r.flash-dt);
  if(r.p.d>62){r.mode='crash';return}
  if(r.p.s>=r.track.L-2&&r.p.d<24&&r.t<=r.track.limit+1e-8){r.t=Math.min(r.t,r.track.limit);r.mode='finish';return}
- if(r.t>=r.track.limit){r.mode='timeout';r.t=r.track.limit}
+ if(r.t>=r.track.limit){r.mode='timeout';r.t=r.track.limit;return}
+ // Exhausted boosts alone do not end a race: a rolling or recovering car stays alive.
+ let stopped=r.fuel===0&&Math.hypot(r.vx,r.vy)<2.5&&Math.abs(r.p.s-oldS)<.035&&(r.p.d<3||Math.abs(force)<14);
+ r.stoppedFor=stopped?r.stoppedFor+dt:0;
+ if(r.stoppedFor>=.55){r.mode='empty';r.vx=0;r.vy=0;}
 }
 export function target(r){let s=Math.hypot(r.vx,r.vy),a=210;for(let d=0;d<Math.max(85,s*.9);d+=5)a=Math.min(a,r.track.safe(r.p.s+d));return a}
 export function medal(track,t){return t<=track.gold?'gold':t<=track.silver?'silver':t<=track.limit?'bronze':null}

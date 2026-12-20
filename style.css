@@ -18,3 +18,7 @@
 .game:fullscreen .icon-btn,.game.expanded .icon-btn{height:36px;background:#24363de0}
 .board::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 24px 6px rgba(255,111,85,var(--urgency,0));transition:box-shadow .12s linear}
 @media(prefers-reduced-motion:reduce){.board::after{transition:none}}
+/* Brief medal celebration, without adding any permanent interface elements. */
+.result.celebrate:not([hidden]) .result-icon{animation:medal-pop .42s cubic-bezier(.16,.85,.28,1.35) both;filter:drop-shadow(0 3px 14px #f7d36544)}
+@keyframes medal-pop{0%{transform:translateY(12px) scale(.6);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.result.celebrate:not([hidden]) .result-icon{animation:none}}
