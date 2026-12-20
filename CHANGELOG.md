@@ -2,6 +2,22 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.15] — Expressive engine celebrations and local visual feedback
+
+### Changed
+- Replaced the short victory rev with three distinct engine bursts: **VRUM, VRUM, VRUUUMM**.
+- Layered and shaped the victory engine sound to make it stronger, rougher and more distinct from the ordinary racing motor.
+- Delayed the result overlay until the short victory cue completes, so its sound and visuals are not obscured.
+
+### Added
+- Soft, localized outline glow around the truck to acknowledge a successful boost without flashing the entire screen.
+- Smooth rise and decay; repeated taps extend the glow rather than restarting it abruptly.
+- Headlights gently brighten in rhythm with the two horn notes or three motor revs, including when sound is muted.
+- New animations honor the reduced-motion setting.
+
+### Preserved
+- Existing two-part horn, trophy, interface, physics, obstacles and timing.
+
 ## [0.14] — Bridge safety and restrained visual effects
 
 ### Fixed
