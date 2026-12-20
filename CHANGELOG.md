@@ -2,6 +2,23 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.6] — One-tap campaign and overlapping circuits
+
+### Added
+- Six sequential circuits: Momentum, Hairpin, Chicane, Overpass, Technical and Crossfire.
+- Layered track crossings: Overpass has one crossing and Crossfire has two.
+- Automatic campaign progression after each successful circuit, with the option to repeat the campaign after the final level.
+- Local storage of campaign position, best times and sound preference.
+
+### Changed
+- Consolidated race information and sound/fullscreen commands into one compact top HUD.
+- Maximized circuit space by making the entire game area the boost input.
+- The first tap starts the race, subsequent taps boost, and result taps navigate to retry or the next circuit.
+
+### Removed
+- Bottom boost and control buttons, manual circuit selection, and the restart button.
+- Extra interface elements that occupied valuable phone-screen space.
+
 ## [0.5] — Compact mobile-first layout
 
 ### Changed

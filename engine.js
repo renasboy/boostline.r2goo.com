@@ -1,7 +1,10 @@
 export const tracks=[
 {id:'momentum',name:'Momentum',difficulty:'Easy',limit:12,boosts:10,gold:8.0,silver:9.6,theme:['#243a31','#56734b','#758064'],nodes:[[65,365],[190,365],[425,365],[570,350],[625,280],[625,170],[580,90],[460,75],[280,75],[70,75]]},
 {id:'hairpin',name:'Hairpin',difficulty:'Medium',limit:13,boosts:12,gold:10.0,silver:11.5,theme:['#192e2f','#50624c','#736d55'],nodes:[[65,374],[195,374],[390,374],[535,365],[610,309],[592,246],[503,226],[365,226],[254,210],[220,163],[245,106],[335,78],[490,78],[653,78]]},
-{id:'technical',name:'Technical',difficulty:'Hard',limit:16,boosts:15,gold:13.9,silver:15.0,theme:['#2d2937','#62546c','#856b64'],nodes:[[65,380],[180,380],[420,380],[575,355],[620,295],[565,250],[380,250],[250,250],[180,211],[190,160],[270,145],[430,150],[530,125],[555,70],[470,55],[220,55],[65,55]]}
+ {id:'chicane',name:'Chicane',difficulty:'Medium',limit:12,boosts:12,gold:9.5,silver:10.8,theme:['#293531','#607655','#8a735a'],nodes:[[65,365],[200,365],[280,330],[320,270],[390,235],[480,245],[575,290],[635,260],[640,185],[590,140],[510,145],[430,110],[340,80],[260,95],[170,145],[65,145]]},
+{id:'overpass',name:'Overpass',difficulty:'Medium',limit:12,boosts:12,gold:9.5,silver:10.8,theme:['#253538','#608078','#7d7760'],nodes:[[65,375],[180,375],[285,310],[360,222],[440,130],[550,70],[625,95],[650,175],[600,245],[505,285],[440,290],[360,222],[275,145],[175,80],[65,80]]},
+{id:'technical',name:'Technical',difficulty:'Hard',limit:16,boosts:15,gold:13.9,silver:15.0,theme:['#2d2937','#62546c','#856b64'],nodes:[[65,380],[180,380],[420,380],[575,355],[620,295],[565,250],[380,250],[250,250],[180,211],[190,160],[270,145],[430,150],[530,125],[555,70],[470,55],[220,55],[65,55]]},
+{id:'crossfire',name:'Crossfire',difficulty:'Expert',limit:16,boosts:16,gold:13.8,silver:15.0,theme:['#293041','#625a74','#8a766d'],nodes:[[65,375],[170,375],[255,280],[350,190],[445,105],[550,65],[635,100],[650,185],[590,240],[480,265],[370,240],[255,185],[170,110],[90,90],[65,165],[135,245],[245,285],[365,345],[480,365],[600,330],[655,275]]}
 ];
 export const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function makeTrack(track){
@@ -12,7 +15,18 @@ export function makeTrack(track){
  function angle(s){let a=point(s-6),b=point(s+6);return Math.atan2(b.y-a.y,b.x-a.x)}
  function safe(s){let a=angle(s-17),b=angle(s+17);if(s<20||s>L-20)return 210;let c=Math.abs(Math.atan2(Math.sin(b-a),Math.cos(b-a)))/34;return cl(Math.sqrt(210/Math.max(.0001,c)),65,210)}
  function nearest(x,y,idx){let best=1e9,res;for(let i=Math.max(0,idx-35);i<Math.min(path.length-1,idx+36);i++){let a=path[i],b=path[i+1],dx=b.x-a.x,dy=b.y-a.y,t=cl(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1),px=a.x+t*dx,py=a.y+t*dy,d=(x-px)**2+(y-py)**2;if(d<best){best=d;res={s:a.s+t*(b.s-a.s),x:px,y:py,d:Math.sqrt(d),idx:i}}}return res}
- return {...track,path,L,point,angle,safe,nearest};
+ const bridges=[];
+ for(let i=0;i<path.length-1;i++)for(let j=i+72;j<path.length-1;j++){
+  const a=path[i],b=path[i+1],c=path[j],d=path[j+1],ax=b.x-a.x,ay=b.y-a.y,bx=d.x-c.x,by=d.y-c.y,den=ax*by-ay*bx;
+  if(Math.abs(den)<1e-8)continue;
+  const dx=c.x-a.x,dy=c.y-a.y,u=(dx*by-dy*bx)/den,v=(dx*ay-dy*ax)/den;
+  if(u<0||u>=1||v<0||v>=1)continue;
+  const x=a.x+u*ax,y=a.y+u*ay,under=a.s+u*(b.s-a.s),over=c.s+v*(d.s-c.s);
+  if(bridges.some(q=>Math.hypot(q.x-x,q.y-y)<5))continue;
+  const sin=Math.max(.35,Math.abs(Math.sin(angle(under)-angle(over))));
+  bridges.push({x,y,under,over,half:cl(28/sin+18,46,99),underHalf:cl(32/sin+12,44,104)});
+ }
+ return {...track,path,L,point,angle,safe,nearest,bridges};
 }
 export function createRace(track){let {x,y}=track.path[0];return {track,x,y,vx:0,vy:0,fuel:track.boosts,t:0,p:track.nearest(x,y,0),mode:'ready',offtime:0,flash:0,heading:track.angle(0)}}
 export function boost(r){if(!['ready','race'].includes(r.mode)||r.fuel===0)return false; r.mode='race';let a=r.track.angle(r.p.s);r.vx+=Math.cos(a)*57;r.vy+=Math.sin(a)*57;let speed=Math.hypot(r.vx,r.vy);if(speed>270){r.vx*=270/speed;r.vy*=270/speed}r.fuel--;r.flash=.23;return true}
