@@ -1,4 +1,4 @@
-BOOSTLINE — Version 0.15
+BOOSTLINE — Version 0.16
 ========================
 
 Original single-player static browser game. No backend, accounts,
@@ -50,6 +50,21 @@ Within a round, hazards are fixed between attempts and reloads.
 Time and boost allocations and medal goals are unchanged from 0.10.
 Existing campaign position, sound preference and personal bests
 remain available on the same origin when storage is enabled.
+
+VERSION 0.16
+* Actual truck paint deepens to a richer, darker green when an
+  accepted boost occurs. Smooth build and recovery, no outline,
+  halo, screen-wide flash or extra particles. Rapid taps sustain
+  the color rather than producing repeated abrupt flashes.
+* A small waving hand emerges from the truck's side window on
+  victory, then withdraws before the result overlay. The lamps
+  are slightly larger and brighten with a small warm spill,
+  synchronized with the existing honk or three-part motor rev.
+* All finish sounds remain unchanged. The ordinary horn-only
+  celebration is held for roughly one second to show the wave.
+  Reduced-motion preference disables the new animated cues.
+* Physics, 12 circuits, hazards, medal timing, boost budgets,
+  campaign progression and silent navigation are unchanged.
 
 VERSION 0.15
 * A soft, local truck-outline glow confirms a real boost. Repeated

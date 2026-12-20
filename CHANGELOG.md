@@ -2,6 +2,22 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.16] — Richer paint and victory personality
+
+### Changed
+- Replaced the external boost halo with an actual change in the truck's body paint: a deeper, more saturated green confirms an accepted boost.
+- Smoothed the transition into and out of the paint color; rapid tapping sustains it rather than repeatedly flashing.
+- Enlarged the headlight lenses slightly and added a short, warm local light spill so the celebration is easier to see on phones.
+
+### Added
+- A small waving hand emerges from the truck's side window on victory, waves, and withdraws before the result overlay.
+- The horn-only celebration remains visible for about a second to show the wave.
+- The wave, paint transition and headlight animation respect the reduced-motion preference.
+
+### Preserved
+- The honk-honk, three-part motor rev, trophy flourish, physics and all campaign tuning.
+- Quiet retry and next-circuit navigation, with no automatic boost spent.
+
 ## [0.15] — Expressive engine celebrations and local visual feedback
 
 ### Changed
