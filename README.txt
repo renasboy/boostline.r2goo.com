@@ -1,4 +1,4 @@
-BOOSTLINE — Version 0.10
+BOOSTLINE — Version 0.11
 ========================
 
 Original single-player static browser game. No backend, accounts,
@@ -11,12 +11,23 @@ Or extract this ZIP and serve the files together, for example:
 Then open http://localhost:8000.
 
 PUBLISH
-Extract the ZIP and upload all files together to a static web host.
-index.html is the game's entry point. Use HTTPS for mobile players.
+Extract the ZIP and upload all files together (including assets/)
+to a static web host. index.html is the game's entry point.
+Use HTTPS for mobile players.
+
+OPENING SPLASH
+The selected cinematic sunset artwork is provided in portrait and
+matching landscape orientations. The image is fitted on screen so
+the title, truck and tap prompt remain visible. Tap the splash once
+to see your circuit, then tap to race as before. Keyboard Space
+also dismisses the splash. The opening screen is not shown between
+circuits or retries. With sound enabled, the engine rev plays after
+a user interaction. Both images are locally bundled and compressed.
+The standalone HTML embeds these assets, so it remains one file.
 
 CONTROLS
 Tap anywhere on the game screen, or press Space on desktop.
-The first tap starts the race. Further taps boost the car.
+The first race tap starts the race. Further taps boost the car.
 Coast into corners, conserve your boosts and beat the clock.
 Tap after the result to retry or advance. The single compact HUD
 contains sound and fullscreen controls.
@@ -25,7 +36,7 @@ CAMPAIGN — 12 CIRCUITS PER ROUND
 Launch, Sweeper, Momentum, Hairpin, Overpass, Canyon, Chicane,
 Switchbacks, Viaduct, Crossfire, Technical and Finale.
 
-Round 1 (levels 1–12): clean circuits, unchanged driving physics.
+Round 1 (levels 1–12): clean circuits.
 Round 2 (levels 13–24): slippery oil on corner approaches.
 Round 3 (levels 25–36): gravel joins oil; it costs momentum on straights.
 Round 4 (levels 37–48): mud combines drag and low grip in turns.
@@ -34,39 +45,28 @@ Three deterministic mastery layouts alternate after round 5. Their
 deadline/boost budgets remain capped to prevent unbounded difficulty.
 Within a round, hazards are fixed between attempts and reloads.
 
-Time and boost allocations are calibrated for each circuit; time
-tightens through round 4 and boosts decrease where feasible. Medal
-goals are calibrated per hazard layout. Existing campaign position,
-sound preference and overall personal bests remain available on the
-same origin when local browser storage is enabled; updated hazard
-layouts use a new set of layout-specific best times.
+Time and boost allocations and medal goals are unchanged from 0.10.
+Existing campaign position, sound preference and personal bests
+remain available on the same origin when storage is enabled.
 
-VERSION 0.10
-* Rounded, translucent, irregular oil puddles with sheen and droplets.
-* Stronger grip reduction on oil, plus temporary post-puddle slip.
-* Gravel confined to straight sections with a buffer before turns.
-* Enhanced speed-dependent gravel resistance.
-* Mud replaces wet roads, reducing both grip and speed.
-* Oil/mud leave persistent tyre trails through the current attempt.
-* Mud droplets fly from the rear wheels; spraying intensifies on boost.
-* Surface-specific tyre audio, existing crash/finish animation,
-  no-boost game-over, and mobile fullscreen preserved.
-* No additional controls, permanent indicators, random hazard locations
-  or steering controls.
+VERSION 0.11
+* Original selected sunset pickup artwork, with a matching wide
+  companion image and a short opening fade. Supports reduced motion.
+* Brief vibration for crash and medal/finish on capable browsers
+  and devices. Unsupported or restricted vibration is silently skipped.
+* Subtle low pulse when coasting toward the end with no boosts left,
+  only when sound is enabled.
+* No redraw loop while the opening splash is being displayed.
+* Physics, 12 circuits, round tuning, obstacles, tyre trails, mud
+  spray, crash/finish animations and all in-race controls unchanged.
 
-VALIDATION
-All 84 circuit/layout combinations completed automated gold-medal runs.
-All 168 rapid-tap and stop-and-go trials failed. Controlled physics
-checks demonstrated oil's lingering grip loss, gravel's speed loss,
-and mud's simultaneous speed loss and increased lateral slip. Hazard
-positions, bridge clearance and deterministic placement were checked.
-Campaign UI tested through round 6; portrait canvas frames inspected
-for oil tracks, mud spray and mud tyre marks. Real-device sound and
-gameplay feel still need human playtesting.
+No deployment included. Real-device sound and vibration behavior
+still require human playtest.
 
 SOURCE
-index.html - game interface
+index.html - game interface and splash
 style.css - responsive layout
 engine.js - circuit definitions, surface physics and rounds
 game.js - drawing, controls, audio, results and campaign progress
+assets/ - compressed original artwork
 package.json - JavaScript module configuration

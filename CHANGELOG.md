@@ -2,6 +2,24 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.11] — Splash artwork, haptics and finish tension
+
+### Added
+- Original cinematic artwork (selected concept A): the green pickup on a sunset racing circuit, with dust, mud and motion.
+- Coordinated portrait and landscape splash images, fitted to the screen and bundled locally as compressed WebP assets.
+- Short opening fade and image-loading fallback.
+- Brief vibration for crashes and successful finishes on compatible devices; unsupported vibration is skipped.
+- Subtle low audio pulses during the final coasting approach when no boosts remain, increasing the suspense of a close finish.
+
+### Changed
+- Splash appears at initial launch, not between retries or circuits.
+- No racing-canvas redraw loop while the opening splash is visible.
+- Opening animation respects the reduced-motion preference.
+- Artwork is embedded in the standalone HTML so the game remains a single file.
+
+### Preserved
+- Existing physics, circuits, round difficulty, hazards, tire trails, mud spray and minimal controls.
+
 ## [0.10] — Improved oil, gravel and mud
 
 ### Changed

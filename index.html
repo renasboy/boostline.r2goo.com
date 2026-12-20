@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101b21"><meta name="description" content="Boostline — one-touch time trial racing."><title>Boostline</title><link rel="stylesheet" href="style.css"></head><body>
 <main id="game" class="game" aria-label="Boostline racing game">
-<header class="hud">
+<header id="hud" class="hud" inert>
  <div class="stage hud-item" id="stage" title="Circuit"><span class="tiny">LV</span><strong id="stageNo">1/12</strong></div>
  <div class="hud-item" title="Seconds remaining"><span aria-hidden="true" class="hud-icon">⏱</span><strong id="time">10.0</strong></div>
  <div class="hud-item" title="Boosts remaining"><span aria-hidden="true" class="energy">⚡</span><strong id="fuel">8</strong></div>
@@ -10,7 +10,7 @@
  <button id="fullscreen" class="icon-btn" type="button" aria-label="Enter fullscreen" title="Fullscreen">⛶</button>
  <div class="progress" aria-hidden="true"><b id="progress"></b></div>
 </header>
-<section class="board" id="board" aria-label="Tap anywhere to boost">
+<section class="board" id="board" inert aria-label="Tap anywhere to boost">
  <canvas id="canvas" width="720" height="445" aria-label="Racing circuit"></canvas>
  <div class="ready" id="ready"><div class="ready-title" id="readyTitle">Launch</div><div class="goals" id="goals"></div><div class="tap-hint">TAP TO START</div></div>
  <div class="status" id="status" hidden></div>
@@ -18,5 +18,12 @@
   <div id="resultIcon" class="result-icon"></div><h1 id="resultTitle"></h1><p id="resultText"></p><p id="resultExtra"></p><div id="actionHint" class="tap-hint">TAP TO RETRY</div>
  </div>
 </section>
+<button id="splash" class="splash" type="button" aria-label="Boostline — tap to race">
+ <span id="splashFallback" class="splash-fallback" hidden><strong>BOOST<span>LINE</span></strong><small>TAP TO RACE</small></span>
+ <picture id="splashPicture">
+  <source media="(orientation: landscape)" srcset="assets/splash-landscape.webp">
+  <img id="splashArt" src="assets/splash-portrait.webp" alt="" width="941" height="1672" fetchpriority="high" decoding="async" draggable="false">
+ </picture>
+</button>
 </main><script type="module" src="game.js"></script>
 </body></html>
