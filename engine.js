@@ -1,10 +1,16 @@
 export const tracks=[
-{id:'momentum',name:'Momentum',difficulty:'Easy',limit:12,boosts:10,gold:8.0,silver:9.6,theme:['#243a31','#56734b','#758064'],nodes:[[65,365],[190,365],[425,365],[570,350],[625,280],[625,170],[580,90],[460,75],[280,75],[70,75]]},
-{id:'hairpin',name:'Hairpin',difficulty:'Medium',limit:13,boosts:12,gold:10.0,silver:11.5,theme:['#192e2f','#50624c','#736d55'],nodes:[[65,374],[195,374],[390,374],[535,365],[610,309],[592,246],[503,226],[365,226],[254,210],[220,163],[245,106],[335,78],[490,78],[653,78]]},
- {id:'chicane',name:'Chicane',difficulty:'Medium',limit:12,boosts:12,gold:9.5,silver:10.8,theme:['#293531','#607655','#8a735a'],nodes:[[65,365],[200,365],[280,330],[320,270],[390,235],[480,245],[575,290],[635,260],[640,185],[590,140],[510,145],[430,110],[340,80],[260,95],[170,145],[65,145]]},
-{id:'overpass',name:'Overpass',difficulty:'Medium',limit:12,boosts:12,gold:9.5,silver:10.8,theme:['#253538','#608078','#7d7760'],nodes:[[65,375],[180,375],[285,310],[360,222],[440,130],[550,70],[625,95],[650,175],[600,245],[505,285],[440,290],[360,222],[275,145],[175,80],[65,80]]},
-{id:'technical',name:'Technical',difficulty:'Hard',limit:16,boosts:15,gold:13.9,silver:15.0,theme:['#2d2937','#62546c','#856b64'],nodes:[[65,380],[180,380],[420,380],[575,355],[620,295],[565,250],[380,250],[250,250],[180,211],[190,160],[270,145],[430,150],[530,125],[555,70],[470,55],[220,55],[65,55]]},
-{id:'crossfire',name:'Crossfire',difficulty:'Expert',limit:16,boosts:16,gold:13.8,silver:15.0,theme:['#293041','#625a74','#8a766d'],nodes:[[65,375],[170,375],[255,280],[350,190],[445,105],[550,65],[635,100],[650,185],[590,240],[480,265],[370,240],[255,185],[170,110],[90,90],[65,165],[135,245],[245,285],[365,345],[480,365],[600,330],[655,275]]}
+{"id":"launch","name":"Launch","difficulty":"Learn","limit":10,"boosts":8,"gold":5.7,"silver":7.5,"theme":["#25372e","#58754f","#877d5d"],"nodes":[[65,365],[190,365],[340,365],[475,365],[570,335],[610,270],[610,200],[555,145],[440,105],[350,105]]},
+{"id":"sweeper","name":"Sweeper","difficulty":"Easy","limit":8.5,"boosts":7,"gold":5.2,"silver":6.8,"theme":["#233d3d","#60827c","#897b55"],"nodes":[[65,375],[180,375],[295,330],[340,240],[410,180],[520,185],[610,140],[655,65]]},
+{"id":"momentum","name":"Momentum","difficulty":"Easy","limit":11,"boosts":10,"gold":8,"silver":9.6,"theme":["#243a31","#56734b","#758064"],"nodes":[[65,365],[190,365],[425,365],[570,350],[625,280],[625,170],[580,90],[460,75],[280,75],[70,75]]},
+{"id":"hairpin","name":"Hairpin","difficulty":"Medium","limit":12,"boosts":12,"gold":10,"silver":11.5,"theme":["#192e2f","#50624c","#736d55"],"nodes":[[65,374],[195,374],[390,374],[535,365],[610,309],[592,246],[503,226],[365,226],[254,210],[220,163],[245,106],[335,78],[490,78],[653,78]]},
+{"id":"overpass","name":"Overpass","difficulty":"Medium","limit":11.2,"boosts":12,"gold":9.5,"silver":10.6,"theme":["#253538","#608078","#7d7760"],"nodes":[[65,375],[180,375],[285,310],[360,222],[440,130],[550,70],[625,95],[650,175],[600,245],[505,285],[440,290],[360,222],[275,145],[175,80],[65,80]]},
+{"id":"canyon","name":"Canyon","difficulty":"Medium","limit":11.6,"boosts":12,"gold":9.8,"silver":10.9,"theme":["#40382b","#726746","#ac9267"],"nodes":[[65,375],[200,375],[365,375],[450,325],[455,270],[395,220],[270,220],[160,185],[160,120],[225,65],[410,65],[555,65],[650,65]]},
+{"id":"chicane","name":"Chicane","difficulty":"Medium","limit":11.6,"boosts":12,"gold":9.5,"silver":10.8,"theme":["#293531","#607655","#8a735a"],"nodes":[[65,365],[200,365],[280,330],[320,270],[390,235],[480,245],[575,290],[635,260],[640,185],[590,140],[510,145],[430,110],[340,80],[260,95],[170,145],[65,145]]},
+{"id":"switchbacks","name":"Switchbacks","difficulty":"Hard","limit":12.6,"boosts":14,"gold":11.3,"silver":12,"theme":["#344142","#688784","#8b8b76"],"nodes":[[65,375],[220,375],[415,375],[565,345],[620,290],[565,245],[430,245],[290,245],[210,205],[235,150],[345,125],[475,125],[565,95],[650,65]]},
+{"id":"viaduct","name":"Viaduct","difficulty":"Hard","limit":16.4,"boosts":15,"gold":14,"silver":15.4,"theme":["#26333e","#526f82","#827c80"],"nodes":[[65,375],[180,375],[275,290],[350,225],[430,150],[515,80],[620,65],[653,140],[610,220],[505,255],[430,260],[350,225],[270,170],[180,105],[75,85],[65,160],[150,240],[265,340],[400,375],[550,375],[650,330]]},
+{"id":"crossfire","name":"Crossfire","difficulty":"Expert","limit":15.5,"boosts":16,"gold":13.8,"silver":14.9,"theme":["#293041","#625a74","#8a766d"],"nodes":[[65,375],[170,375],[255,280],[350,190],[445,105],[550,65],[635,100],[650,185],[590,240],[480,265],[370,240],[255,185],[170,110],[90,90],[65,165],[135,245],[245,285],[365,345],[480,365],[600,330],[655,275]]},
+{"id":"technical","name":"Technical","difficulty":"Hard","limit":16,"boosts":15,"gold":13.9,"silver":15,"theme":["#2d2937","#62546c","#856b64"],"nodes":[[65,380],[180,380],[420,380],[575,355],[620,295],[565,250],[380,250],[250,250],[180,211],[190,160],[270,145],[430,150],[530,125],[555,70],[470,55],[220,55],[65,55]]},
+{"id":"finale","name":"Finale","difficulty":"Expert","limit":15.7,"boosts":17,"gold":14,"silver":15,"theme":["#34313e","#675870","#8c7265"],"nodes":[[65,375],[190,365],[280,280],[350,200],[430,110],[550,65],[640,110],[620,195],[510,220],[400,185],[310,125],[205,65],[100,80],[65,165],[150,250],[270,280],[380,350],[520,365],[650,295],[650,210]]}
 ];
 export const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function makeTrack(track){
@@ -26,7 +32,8 @@ export function makeTrack(track){
   const sin=Math.max(.35,Math.abs(Math.sin(angle(under)-angle(over))));
   bridges.push({x,y,under,over,half:cl(28/sin+18,46,99),underHalf:cl(32/sin+12,44,104)});
  }
- return {...track,path,L,point,angle,safe,nearest,bridges};
+ const bounds={minX:Math.min(...path.map(p=>p.x)),maxX:Math.max(...path.map(p=>p.x)),minY:Math.min(...path.map(p=>p.y)),maxY:Math.max(...path.map(p=>p.y))};
+ return {...track,path,L,point,angle,safe,nearest,bridges,bounds};
 }
 export function createRace(track){let {x,y}=track.path[0];return {track,x,y,vx:0,vy:0,fuel:track.boosts,t:0,p:track.nearest(x,y,0),mode:'ready',offtime:0,flash:0,heading:track.angle(0)}}
 export function boost(r){if(!['ready','race'].includes(r.mode)||r.fuel===0)return false; r.mode='race';let a=r.track.angle(r.p.s);r.vx+=Math.cos(a)*57;r.vy+=Math.sin(a)*57;let speed=Math.hypot(r.vx,r.vy);if(speed>270){r.vx*=270/speed;r.vy*=270/speed}r.fuel--;r.flash=.23;return true}

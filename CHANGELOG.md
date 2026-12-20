@@ -2,6 +2,33 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.7] — Twelve circuits, natural difficulty and immersive fullscreen
+
+### Added
+- Expanded the campaign from six circuits to twelve, retaining the original six:
+  1. Launch
+  2. Sweeper
+  3. Momentum
+  4. Hairpin
+  5. Overpass
+  6. Canyon
+  7. Chicane
+  8. Switchbacks
+  9. Viaduct
+  10. Crossfire
+  11. Technical
+  12. Finale
+- New crossing and bridge layouts for greater circuit variety.
+- Engine, boost, skid, countdown and result sounds through the existing sound toggle.
+- Skid marks and dust for visual feedback.
+- Rising final-three-second countdown tones and a subtle warning glow (later removed in v0.14).
+
+### Changed
+- Reordered circuits and balanced deadlines so early tracks introduce the mechanics and later ones provide increasing challenge.
+- Fullscreen and the mobile expanded fallback use an overlay HUD and fit the circuit more tightly to the screen.
+- Switched to track-based campaign saving while retaining existing personal-best records.
+- Retained the original single-tap driving physics and minimal interface.
+
 ## [0.6] — One-tap campaign and overlapping circuits
 
 ### Added

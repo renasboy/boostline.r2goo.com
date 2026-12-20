@@ -12,3 +12,9 @@
 @media(max-width:350px){.hud{grid-template-columns:minmax(29px,.65fr) minmax(49px,1fr) minmax(34px,.7fr) minmax(67px,1.2fr) 38px 38px;gap:2px;padding:2px 2px 4px}.icon-btn{width:38px;height:38px;font-size:20px}.hud-item{gap:2px}.hud-item strong{font-size:17px}.stage strong{font-size:13px}.tiny{display:none}.hud-icon,.energy{font-size:13px}.speed small{font-size:10px}}
 @media(max-height:420px) and (orientation:landscape){.hud{height:38px;gap:7px}.icon-btn{height:32px}.ready{bottom:8px;padding:6px 12px}.ready-title{font-size:16px}.goals{margin:3px 0;font-size:11px}.result-icon{font-size:36px}.result h1{font-size:28px}.result .tap-hint{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){.urgent{animation:none}}
+/* True fullscreen or the mobile expanded fallback overlays, rather than reserving, the HUD. */
+.game:fullscreen,.game.expanded{position:relative}
+.game:fullscreen .hud,.game.expanded .hud{position:absolute;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);height:42px;background:#14232ae0;z-index:3;box-shadow:0 2px 8px #0003}
+.game:fullscreen .icon-btn,.game.expanded .icon-btn{height:36px;background:#24363de0}
+.board::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 24px 6px rgba(255,111,85,var(--urgency,0));transition:box-shadow .12s linear}
+@media(prefers-reduced-motion:reduce){.board::after{transition:none}}
