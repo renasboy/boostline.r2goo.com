@@ -2,6 +2,15 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.5] — Compact mobile-first layout
+
+### Changed
+- Reduced oversized headers and made the circuit and car larger and easier to see on mobile phones.
+- Prioritized portrait-screen real estate, while retaining desktop play and fullscreen/expanded-view support.
+- Kept the three circuits and bronze, silver and gold medal goals.
+- Retained the underlying v0.4 driving physics, local personal bests and sound preference.
+- Kept boost/restart controls and an accessible between-races circuit menu at this stage (removed in v0.6).
+
 ## [0.4] — First retained playable prototype
 
 ### Added
