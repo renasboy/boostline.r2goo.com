@@ -1,4 +1,4 @@
-BOOSTLINE — Version 0.11
+BOOSTLINE — Version 0.12
 ========================
 
 Original single-player static browser game. No backend, accounts,
@@ -21,16 +21,18 @@ matching landscape orientations. The image is fitted on screen so
 the title, truck and tap prompt remain visible. Tap the splash once
 to see your circuit, then tap to race as before. Keyboard Space
 also dismisses the splash. The opening screen is not shown between
-circuits or retries. With sound enabled, the engine rev plays after
-a user interaction. Both images are locally bundled and compressed.
+circuits or retries. The splash tap is silent and never uses a boost. The first
+race tap starts the engine audio, if sound is enabled. Both images are locally bundled and compressed.
 The standalone HTML embeds these assets, so it remains one file.
 
 CONTROLS
 Tap anywhere on the game screen, or press Space on desktop.
 The first race tap starts the race. Further taps boost the car.
 Coast into corners, conserve your boosts and beat the clock.
-Tap after the result to retry or advance. The single compact HUD
-contains sound and fullscreen controls.
+Tap after the result to return to the ready screen for a retry
+or the next circuit. That tap never spends a boost or starts audio.
+Tap again to start the race. The single compact HUD contains sound
+and fullscreen controls.
 
 CAMPAIGN — 12 CIRCUITS PER ROUND
 Launch, Sweeper, Momentum, Hairpin, Overpass, Canyon, Chicane,
@@ -48,6 +50,11 @@ Within a round, hazards are fixed between attempts and reloads.
 Time and boost allocations and medal goals are unchanged from 0.10.
 Existing campaign position, sound preference and personal bests
 remain available on the same origin when storage is enabled.
+
+VERSION 0.12
+* Splash dismissal and retry/next-circuit navigation are silent.
+* A retry returns to the ready state with all boosts and full time.
+* The following explicit tap starts the race and engine audio.
 
 VERSION 0.11
 * Original selected sunset pickup artwork, with a matching wide

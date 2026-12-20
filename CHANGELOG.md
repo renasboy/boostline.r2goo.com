@@ -2,6 +2,14 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.12] — Separate navigation taps from racing taps
+
+### Fixed
+- The **Tap to Race** splash tap now opens the circuit silently, without using a boost or starting the motor.
+- **Tap to Retry** only returns to the ready state, restoring the full time and boost budget.
+- Advancing after victory opens the next circuit without an accidental boost or rev.
+- Only the next explicit race tap starts the timer, spends the first boost and starts engine audio when enabled.
+
 ## [0.11] — Splash artwork, haptics and finish tension
 
 ### Added

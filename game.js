@@ -100,7 +100,8 @@ function tap(){
  if(r.mode==='ready'||r.mode==='race'){doBoost();return}
  if(ending&&!ending.shown||performance.now()<resultUntil)return;
  if(r.mode==='finish'){select(campaign,campaignRound);return}
- select(selected);doBoost()
+ // Retry only returns to the ready state; the next tap is the first boost.
+ select(selected);return
 }
 game.addEventListener('pointerdown',e=>{if(e.button!==0||e.isPrimary===false||e.target.closest('button'))return;e.preventDefault();tap()});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();tap()}});
@@ -215,8 +216,7 @@ function dismissSplash(){
  if(splash.hidden)return;
  splash.hidden=true;$('hud').inert=false;board.inert=false;
  last=0;acc=0;
- // Audio must wait for actual input and honour the user's saved sound preference.
- if(sound){audioInit();if(ac?.state==='running')rev();else if(ac?.state==='suspended')ac.resume().then(()=>{if(r.mode==='ready')rev()}).catch(()=>{})}
+ // Opening the circuit is navigation only. Engine audio starts with the first real boost.
  requestAnimationFrame(frame);
 }
 splash.onclick=dismissSplash;
