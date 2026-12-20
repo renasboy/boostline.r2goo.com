@@ -1,8 +1,8 @@
 import {tracks,makeTrack,roundTrack,surfaceAt,createRace,boost,advance,target,medal,cl} from './engine.js';
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d'),game=$('game'),board=$('board'),circuits=tracks.map(makeTrack),medals={gold:'🥇',silver:'🥈',bronze:'🥉'};
 let records={},tierRecords={},sound=false,campaign=null,selected=0,round=1,campaignRound=1,expanded=false,ac,motor=null;
-try{records=JSON.parse(localStorage.getItem('boostline-records-v1')||'{}')||{};tierRecords=JSON.parse(localStorage.getItem('boostline-hazard-records-v1')||'{}')||{};sound=localStorage.getItem('boostline-sound')==='true';const saved=JSON.parse(localStorage.getItem('boostline-campaign-v3')||'null');const id=saved?.id??localStorage.getItem('boostline-campaign-v2');campaign=id===null?null:circuits.findIndex(tr=>tr.id===id);campaignRound=Number.isSafeInteger(saved?.round)&&saved.round>0?saved.round:1}catch{}
-function save(){try{localStorage.setItem('boostline-records-v1',JSON.stringify(records));localStorage.setItem('boostline-hazard-records-v1',JSON.stringify(tierRecords));localStorage.setItem('boostline-sound',String(sound));localStorage.setItem('boostline-campaign-v3',JSON.stringify({id:circuits[campaign??selected].id,round:campaignRound}))}catch{}}
+try{records=JSON.parse(localStorage.getItem('boostline-records-v1')||'{}')||{};tierRecords=JSON.parse(localStorage.getItem('boostline-hazard-records-v2')||'{}')||{};sound=localStorage.getItem('boostline-sound')==='true';const saved=JSON.parse(localStorage.getItem('boostline-campaign-v3')||'null');const id=saved?.id??localStorage.getItem('boostline-campaign-v2');campaign=id===null?null:circuits.findIndex(tr=>tr.id===id);campaignRound=Number.isSafeInteger(saved?.round)&&saved.round>0?saved.round:1}catch{}
+function save(){try{localStorage.setItem('boostline-records-v1',JSON.stringify(records));localStorage.setItem('boostline-hazard-records-v2',JSON.stringify(tierRecords));localStorage.setItem('boostline-sound',String(sound));localStorage.setItem('boostline-campaign-v3',JSON.stringify({id:circuits[campaign??selected].id,round:campaignRound}))}catch{}}
 function audioInit(){if(!sound)return;try{
  ac??=new (window.AudioContext||window.webkitAudioContext)();
  if(!motor){
@@ -22,9 +22,9 @@ function silenceMotor(){if(!motor||!ac)return;try{motor.gain.gain.setTargetAtTim
 function updateMotor(){
  if(!motor||!ac)return;
  if(!sound||document.hidden||r.mode!=='race'){if(motor.lastSpeed!==0){silenceMotor();motor.lastSpeed=0}return}
- const speed=Math.hypot(r.vx,r.vy),surface=surfaceAt(r.track,r.p.s,r.p.d)?.type||'',slip=Math.abs(Math.sin(r.heading-r.track.angle(r.p.s))),roadSkid=cl((r.p.d-7)/24,0,1)*cl(speed/85,0,1),skid=surface==='gravel'?Math.max(roadSkid,.53*cl(speed/90,0,1)):surface==='oil'||surface==='wet'?Math.max(roadSkid,cl(slip*2.7+(r.p.d-4)/17,0,1)*cl(speed/95,0,1)):roadSkid,now=ac.currentTime;
+ const speed=Math.hypot(r.vx,r.vy),surface=surfaceAt(r.track,r.p.s,r.p.d)?.type||(r.oilCarry>.15?'oil':''),slip=Math.abs(Math.sin(r.heading-r.track.angle(r.p.s))),roadSkid=cl((r.p.d-7)/24,0,1)*cl(speed/85,0,1),skid=surface==='gravel'?Math.max(roadSkid,.53*cl(speed/90,0,1)):surface==='oil'?Math.max(roadSkid,cl(slip*3.1+(r.p.d-3)/15,0,1)*cl(speed/95,0,1)):surface==='mud'?Math.max(roadSkid,cl(.38+slip*1.7+r.flash*2,0,1)*cl(speed/75,0,1)):roadSkid,now=ac.currentTime;
  if(Math.abs(speed-motor.lastSpeed)>2||motor.lastSpeed<=0){motor.tone.frequency.setTargetAtTime(52+speed*.49,now,.065);motor.bass.frequency.setTargetAtTime(26+speed*.246,now,.075);motor.filter.frequency.setTargetAtTime(210+speed*3.1,now,.08);motor.gain.gain.setTargetAtTime(.014+Math.min(1,speed/150)*.038,now,.08);motor.lastSpeed=speed}
- if(surface!==motor.lastSurface){motor.noiseFilter.frequency.setTargetAtTime(surface==='gravel'?730:surface==='oil'?1950:surface==='wet'?1420:1050,now,.045);motor.noiseFilter.Q.setTargetAtTime(surface==='gravel'?.45:surface==='oil'?2.4:.8,now,.045);motor.lastSurface=surface}
+ if(surface!==motor.lastSurface){motor.noiseFilter.frequency.setTargetAtTime(surface==='gravel'?730:surface==='oil'?1950:surface==='mud'?470:1050,now,.045);motor.noiseFilter.Q.setTargetAtTime(surface==='gravel'?.45:surface==='oil'?2.4:surface==='mud'?.7:.8,now,.045);motor.lastSurface=surface}
  if(Math.abs(skid-motor.lastSkid)>.025||motor.lastSkid<0){motor.noiseGain.gain.setTargetAtTime(skid*.065,now,.045);motor.lastSkid=skid}
 }
 function beep(f1,f2,dur=.15,volume=.07,shape='sine',delay=0){if(!sound||!ac||ac.state!=='running')return;let o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime+delay;o.type=shape;o.frequency.setValueAtTime(f1,now);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),now+dur);g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(volume,now+.015);g.gain.exponentialRampToValueAtTime(.001,now+dur);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+dur+.02)}
@@ -36,7 +36,7 @@ $('sound').onclick=()=>{sound=!sound;syncSound();save();if(sound){audioInit();se
 function syncFull(){let active=!!document.fullscreenElement||expanded;$('fullscreen').setAttribute('aria-label',active?'Exit fullscreen':'Enter fullscreen');$('fullscreen').title=active?'Exit fullscreen':'Fullscreen';$('fullscreen').textContent=active?'⊡':'⛶'}
 $('fullscreen').onclick=async()=>{if(document.fullscreenElement){await document.exitFullscreen().catch(()=>{});return}if(expanded){expanded=false;game.classList.remove('expanded');syncFull();return}if(game.requestFullscreen){try{await game.requestFullscreen();syncFull();return}catch{}}expanded=true;game.classList.add('expanded');syncFull()};
 document.addEventListener('fullscreenchange',syncFull);
-let r,particles=[],marks=[],lastMark=null,acc=0,last=0,previousSecond=99,resultUntil=0,base,ending=null;
+let r,particles=[],marks=[],surfaceMarks=[],lastMark=null,lastSurfaceMark=null,coating=null,sprayBudget=0,acc=0,last=0,previousSecond=99,resultUntil=0,base,ending=null;
 const decor=Array.from({length:320},(_,i)=>({x:(i*173+31)%720,y:(i*91+55)%445,r:1+(i%3)*.65}));
 function poly(c,tr){c.beginPath();c.moveTo(tr.path[0].x,tr.path[0].y);for(let i=1;i<tr.path.length;i++)c.lineTo(tr.path[i].x,tr.path[i].y)}
 function segment(c,tr,from,to){let a=tr.point(from);c.beginPath();c.moveTo(a.x,a.y);for(let d=from+3;d<to;d+=3){let b=tr.point(d);c.lineTo(b.x,b.y)}let b=tr.point(to);c.lineTo(b.x,b.y)}
@@ -55,25 +55,34 @@ function renderBridge(c,tr,b){
 }
 function roadXY(tr,d,side){let p=tr.point(d),a=tr.angle(d);return {x:p.x-Math.sin(a)*side,y:p.y+Math.cos(a)*side}}
 function hazardStrip(c,tr,z){
- const len=z.end-z.start,oil=z.type==='oil',wet=z.type==='wet',gravel=z.type==='gravel',step=3;
+ const len=z.end-z.start,oil=z.type==='oil',mud=z.type==='mud',gravel=z.type==='gravel';
  const rand=i=>{let n=Math.sin(i*78.23+z.start*.181)*43758.5453;return n-Math.floor(n)};
+ const points=[],count=Math.ceil(len/3);
+ for(let side of [-1,1])for(let i=0;i<=count;i++){
+  let q=side===-1?i:count-i,f=q/count,d=z.start+len*f;
+  let width=gravel?20.5:Math.min(21,19+3*Math.sin(f*11+side*2)+2*Math.cos(f*17-side));
+  if(oil)width*=Math.pow(Math.sin(Math.PI*f),.32);
+  if(mud)width*=.74+.26*Math.sin(Math.PI*f);
+  points.push(roadXY(tr,d,side*width));
+ }
+ // Soft, curved liquid outline; no harsh rectangle or heavy outline.
  c.save();c.beginPath();
- // The graphic fills the same road band affected by the surface physics.
- let count=Math.ceil(len/step);
- for(let side of [-1,1])for(let i=0;i<=count;i++){let q=side===-1?i:count-i,f=q/count,d=z.start+len*f,width=oil?Math.min(21,16+rand(q+side*71)*5+3*Math.sin(f*Math.PI)):21;
-  if(oil)width*=.75+.25*Math.sin(f*Math.PI);
-  let p=roadXY(tr,d,side*width);if(side===-1&&i===0)c.moveTo(p.x,p.y);else c.lineTo(p.x,p.y)}
- c.closePath();
- c.fillStyle=oil?'#111722':gravel?'#9c8565':'#587786';c.fill();
- c.strokeStyle=oil?'#708399':gravel?'#c3af8c':'#8faeb8';c.lineWidth=1.1;c.stroke();c.clip();
+ if(gravel){points.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y))}
+ else{let last=points.at(-1),first=points[0];c.moveTo((last.x+first.x)/2,(last.y+first.y)/2);points.forEach((p,i)=>{let next=points[(i+1)%points.length];c.quadraticCurveTo(p.x,p.y,(p.x+next.x)/2,(p.y+next.y)/2)})}
+ c.closePath();c.fillStyle=oil?'rgba(11,17,25,.66)':gravel?'#9c8565':'#78583e';c.fill();
+ if(gravel){c.strokeStyle='#c3af8c';c.lineWidth=.9;c.stroke()}
+ c.save();c.clip();
  if(gravel){for(let i=0;i<165;i++){let p=roadXY(tr,z.start+rand(i*3+13)*len,(rand(i*3+14)-.5)*43);c.fillStyle=i%3===0?'#544c43':i%3===1?'#dac29a':'#74664f';c.beginPath();c.arc(p.x,p.y,.55+rand(i*3+15)*1.4,0,Math.PI*2);c.fill()}}
  else if(oil){
-  // Iridescent sheen: recognizable as a puddle, not a hole in the circuit.
-  for(let i=0;i<7;i++){let d=z.start+6+rand(i+61)*(len-12),side=(rand(i+92)-.5)*26,p=roadXY(tr,d,side),a=tr.angle(d);c.save();c.translate(p.x,p.y);c.rotate(a);c.strokeStyle=['#856da8','#557f87','#ad9872'][i%3];c.globalAlpha=.68;c.lineWidth=1.8;c.beginPath();c.moveTo(-6,-1);c.quadraticCurveTo(0,3,7,0);c.stroke();c.restore()}
-  c.strokeStyle='#d5e0dc70';c.lineWidth=1.2;let p=roadXY(tr,z.start+9,-11),q=roadXY(tr,z.end-8,-10);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();
+  // Thin iridescent slicks and highlights, letting the road beneath show through.
+  for(let i=0;i<7;i++){let d=z.start+6+rand(i+61)*(len-12),side=(rand(i+92)-.5)*24,p=roadXY(tr,d,side),a=tr.angle(d);c.save();c.translate(p.x,p.y);c.rotate(a);c.strokeStyle=['#a894c2','#63969a','#bcb58c'][i%3];c.globalAlpha=.40+.18*rand(i+30);c.lineWidth=1.5+rand(i)*1.0;c.lineCap='round';c.beginPath();c.moveTo(-7,-1);c.quadraticCurveTo(-1,4,8,-.4);c.stroke();c.restore()}
+  c.strokeStyle='#c5d5d45c';c.lineWidth=1.2;let p=roadXY(tr,z.start+8,-11),q=roadXY(tr,z.end-8,-10),mid=roadXY(tr,(z.start+z.end)/2,-16);c.beginPath();c.moveTo(p.x,p.y);c.quadraticCurveTo(mid.x,mid.y,q.x,q.y);c.stroke();
  }else{
-  for(let i=0;i<32;i++){let d=z.start+rand(i+11)*len,p=roadXY(tr,d,(rand(i+81)-.5)*40),a=tr.angle(d);c.save();c.translate(p.x,p.y);c.rotate(a);c.fillStyle=i%3===0?'#c0d5da80':'#39576490';c.fillRect(0,0,3+rand(i+121)*11,1.3);c.restore()}
+  // Layered soft mud clumps and damp highlights. Real tyre trails are added during driving.
+  for(let i=0;i<84;i++){let d=z.start+rand(i+11)*len,p=roadXY(tr,d,(rand(i+81)-.5)*40),a=tr.angle(d);c.save();c.translate(p.x,p.y);c.rotate(a);c.fillStyle=['#4f392e','#a5825d','#634631','#916e4d'][i%4];c.globalAlpha=.42+.33*rand(i+139);c.beginPath();c.ellipse(0,0,1.3+rand(i+121)*4.8,1+rand(i+45)*2.1,0,0,Math.PI*2);c.fill();c.restore()}
  }
+ c.restore();
+ if(!gravel){for(let i=0;i<8;i++){let d=z.start+rand(i+201)*len,side=(i%2?1:-1)*(12+rand(i+211)*8),p=roadXY(tr,d,side);c.fillStyle=oil?'rgba(12,18,24,.56)':'#78583e';c.globalAlpha=.65;c.beginPath();c.ellipse(p.x,p.y,.7+rand(i+231)*2.4,.6+rand(i+251)*1.8,tr.angle(d),0,Math.PI*2);c.fill()}}
  c.restore();
 }
 function renderBase(tr){let image=document.createElement('canvas');image.width=1440;image.height=890;let c=image.getContext('2d');c.scale(2,2);c.fillStyle=tr.theme[0];c.fillRect(0,0,720,445);c.fillStyle='#ffffff0b';for(let d of decor){c.beginPath();c.arc(d.x,d.y,d.r,0,Math.PI*2);c.fill()}c.lineCap='round';c.lineJoin='round';
@@ -82,7 +91,7 @@ poly(c,tr);c.strokeStyle='#889b9c';c.lineWidth=1.5;c.setLineDash([6,11]);c.strok
 for(let d=0;d<tr.L-8;d+=8){if(tr.safe(d)>135)continue;let q=tr.point(d),p=tr.point(d+8),a=tr.angle(d),a2=tr.angle(d+8);c.strokeStyle='#e7ae65';c.lineWidth=3.5;for(let sign of [-1,1]){c.beginPath();c.moveTo(q.x+Math.sin(a)*23*sign,q.y-Math.cos(a)*23*sign);c.lineTo(p.x+Math.sin(a2)*23*sign,p.y-Math.cos(a2)*23*sign);c.stroke()}}
 for(let z of tr.hazards||[])hazardStrip(c,tr,z);checker(c,tr,7);checker(c,tr,tr.L-9);for(let b of tr.bridges)renderBridge(c,tr,b);return image}
 const baseCache=new Map();
-function select(i,nextRound=round){selected=i;campaign=i;round=nextRound;campaignRound=round;let tr=roundTrack(circuits[i],round);r=createRace(tr);const cacheKey=i+':'+tr.layout;if(!baseCache.has(cacheKey)){baseCache.set(cacheKey,renderBase(tr));if(baseCache.size>2)baseCache.delete(baseCache.keys().next().value)}base=baseCache.get(cacheKey);particles=[];marks=[];lastMark=null;ending=null;silenceMotor();acc=0;previousSecond=99;resultUntil=0;
+function select(i,nextRound=round){selected=i;campaign=i;round=nextRound;campaignRound=round;let tr=roundTrack(circuits[i],round);r=createRace(tr);const cacheKey=i+':'+tr.layout;if(!baseCache.has(cacheKey)){baseCache.set(cacheKey,renderBase(tr));if(baseCache.size>2)baseCache.delete(baseCache.keys().next().value)}base=baseCache.get(cacheKey);particles=[];marks=[];surfaceMarks=[];lastMark=null;lastSurfaceMark=null;coating=null;sprayBudget=0;ending=null;silenceMotor();acc=0;previousSecond=99;resultUntil=0;
  $('result').hidden=true;$('ready').hidden=false;$('readyTitle').textContent='Round '+round+' · '+tr.name;$('goals').textContent='🥇 '+tr.gold.toFixed(1)+'s  ·  🥈 '+tr.silver.toFixed(1)+'s  ·  🥉 '+tr.limit.toFixed(1)+'s';
  $('stageNo').textContent=(i+1)+'/'+circuits.length;$('stage').title='Round '+round+' · Level '+(i+1)+': '+tr.name;$('stage').setAttribute('aria-label','Round '+round+', level '+(i+1)+' of '+circuits.length+': '+tr.name);save();updateHUD()}
 function doBoost(){audioInit();if(boost(r)){$('ready').hidden=true;rev()}}
@@ -108,7 +117,7 @@ function endRace(){
  $('resultIcon').textContent=final?'🏆':finished?medals[award]:crash?'⚠':empty?'⚡':'⏱';
  $('resultTitle').textContent=final?'Round '+round+' complete!':finished?award[0].toUpperCase()+award.slice(1)+' medal!':crash?'Crashed!':empty?'Out of boosts':r.p.s/r.track.L>.90?'So close!':'Time expired';
  $('resultText').textContent=finished?r.t.toFixed(2)+' seconds'+(newBest?' · New best!':roundBest?' · Round best!':''):Math.floor(cl(r.p.s/r.track.L*100,0,99))+'% of circuit completed';
- $('resultExtra').textContent=final?(round===1?'Next round: oil. Coast through the slicks.':round===2?'Next round: gravel. Preserve your momentum.':round===3?'Next round: wet bends. Watch your grip.':round===4?'Next round: more hazards, new positions.':'Next round: a fresh hazard layout.'):finished?r.fuel+' boosts left · '+r.offtime.toFixed(1)+'s off road':crash?'Ease off before the next corner.':empty&&r.p.s/r.track.L>.85?'So close! Save a boost for the finish.':'Carry more momentum between corners.';
+ $('resultExtra').textContent=final?(round===1?'Next round: oil. Coast through the slicks.':round===2?'Next round: gravel. Preserve your momentum.':round===3?'Next round: mud. Slip and lose momentum.':round===4?'Next round: more hazards, new positions.':'Next round: a fresh hazard layout.'):finished?r.fuel+' boosts left · '+r.offtime.toFixed(1)+'s off road':crash?'Ease off before the next corner.':empty&&r.p.s/r.track.L>.85?'So close! Save a boost for the finish.':'Carry more momentum between corners.';
  $('actionHint').textContent=final?'TAP FOR ROUND '+campaignRound:finished?'TAP FOR NEXT CIRCUIT':'TAP TO RETRY';
  $('actionHint').classList.add('waiting');$('result').hidden=true;
 }
@@ -123,6 +132,7 @@ function drawCar(alpha=1,trail=true){const pose=displayPose();ctx.save();ctx.glo
  if(trail&&!ending&&r.flash>0){ctx.strokeStyle='#52ffb6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(-30-r.flash*40,0);ctx.stroke()}
  ctx.fillStyle='#0c191f';ctx.fillRect(-12,-12,9,5);ctx.fillRect(-12,7,9,5);ctx.fillRect(7,7,8,5);if(pose.damaged){ctx.save();ctx.translate(11,-9);ctx.rotate(-.27);ctx.fillRect(-4,-3,8,5);ctx.restore()}else ctx.fillRect(7,-12,8,5);
  ctx.fillStyle=pose.damaged?'#408b76':'#54e0aa';ctx.beginPath();ctx.roundRect(-17,-9,34,18,5);ctx.fill();ctx.fillStyle='#183d43';ctx.beginPath();ctx.roundRect(-2,-6,9,12,2);ctx.fill();ctx.fillStyle='#e5ffeb';ctx.fillRect(13,-6,3,4);ctx.fillRect(13,2,3,4);ctx.fillStyle='#ff7777';ctx.fillRect(-16,-7,3,4);ctx.fillRect(-16,3,3,4);
+ if(coating?.type==='mud'){ctx.fillStyle='#77563f';ctx.globalAlpha=alpha*cl(coating.life/1.65,0,.8);ctx.fillRect(-14,-7,4,2);ctx.fillRect(-10,5,3,2);ctx.fillRect(-15,3,3,2);ctx.globalAlpha=alpha}
  if(pose.damaged){ctx.strokeStyle='#294844';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(15,-7);ctx.lineTo(9,-3);ctx.lineTo(12,1);ctx.lineTo(8,7);ctx.stroke();ctx.fillStyle='#a1aca2';ctx.fillRect(14,-6,3,4)}
  ctx.restore()
 }
@@ -142,8 +152,11 @@ function draw(){
  const scale=Math.min(w/viewW,(h-inset)/viewH),ox=(w-viewW*scale)/2-vx0*scale,oy=inset+(h-inset-viewH*scale)/2-vy0*scale;
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=r.track.theme[0];ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);if(portrait){ctx.translate(0,720);ctx.rotate(-Math.PI/2)}
  ctx.drawImage(base,0,0,720,445);
+ ctx.lineCap='round';
+ for(const m of surfaceMarks){ctx.globalAlpha=m.alpha;ctx.strokeStyle=m.type==='mud'?'#9c7653':'#10181e';ctx.lineWidth=m.type==='mud'?4.2:3.2;ctx.beginPath();ctx.moveTo(m.ax,m.ay);ctx.lineTo(m.bx,m.by);ctx.stroke();if(m.type==='oil'){ctx.globalAlpha=m.alpha*.28;ctx.strokeStyle='#a1aca2';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(m.ax,m.ay);ctx.lineTo(m.bx,m.by);ctx.stroke()}}
+ ctx.globalAlpha=1;
  for(const m of marks){ctx.globalAlpha=m.life/1.5*.42;ctx.strokeStyle='#141e24';ctx.lineWidth=2.1;ctx.beginPath();ctx.moveTo(m.ax,m.ay);ctx.lineTo(m.bx,m.by);ctx.stroke()}ctx.globalAlpha=1;
- for(let z of particles){ctx.globalAlpha=z.life*1.6;ctx.fillStyle=z.color;ctx.beginPath();ctx.arc(z.x,z.y,2+z.life*5,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ for(let z of particles){ctx.globalAlpha=cl(z.ttl?z.life/z.ttl:z.life*1.6,0,1);ctx.fillStyle=z.color;ctx.beginPath();ctx.arc(z.x,z.y,z.size?z.size*(.55+.45*z.life/z.ttl):2+z.life*5,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
  drawCar();
  // The car is obscured by the deck only while following the underpass, not the elevated road.
  let under=r.track.bridges.filter(b=>Math.abs(r.p.s-b.under)<b.underHalf);
@@ -152,6 +165,27 @@ function draw(){
  ctx.restore();
 
 }
+// Tyres carry visible oil/mud onto the next part of the road. Tracks stay until retry.
+function surfaceFeedback(dt,speed,surface){
+ if(surface==='oil'||surface==='mud'){if(coating?.type!==surface)lastSurfaceMark=null;coating={type:surface,life:surface==='mud'?1.65:1.28}}
+ else if(coating){coating.life-=dt;if(coating.life<=0){coating=null;lastSurfaceMark=null}}
+ if(coating&&speed>7&&r.p.d<24){
+  let a=r.heading,rear={x:r.x-12*Math.cos(a),y:r.y-12*Math.sin(a),angle:a};
+  if(lastSurfaceMark&&Math.hypot(rear.x-lastSurfaceMark.x,rear.y-lastSurfaceMark.y)>3){
+   let alpha=.68*cl(coating.life/(coating.type==='mud'?1.65:1.28),.08,1);
+   for(let side of [-1,1])surfaceMarks.push({ax:lastSurfaceMark.x+Math.sin(lastSurfaceMark.angle)*9*side,ay:lastSurfaceMark.y-Math.cos(lastSurfaceMark.angle)*9*side,bx:rear.x+Math.sin(a)*9*side,by:rear.y-Math.cos(a)*9*side,alpha,type:coating.type});
+   lastSurfaceMark=rear;if(surfaceMarks.length>520)surfaceMarks.splice(0,surfaceMarks.length-520);
+  }else if(!lastSurfaceMark)lastSurfaceMark=rear;
+ }else lastSurfaceMark=null;
+ if(surface==='mud'&&speed>9){
+  // Rear-wheel spray intensifies while the boost is firing. Droplets fly outward and back.
+  sprayBudget+=dt*(36+speed*.28+210*cl(r.flash/.23,0,1));
+  let a=r.heading,ca=Math.cos(a),sa=Math.sin(a);
+  for(let i=0;sprayBudget>=1&&i<14;i++,sprayBudget--){let side=Math.random()<.5?-1:1,back=20+Math.random()*55+speed*.14,lateral=side*(22+Math.random()*73+r.flash*105),ttl=.30+Math.random()*.38;
+   particles.push({x:r.x-ca*12-sa*side*9,y:r.y-sa*12+ca*side*9,vx:-ca*back-sa*lateral,vy:-sa*back+ca*lateral,life:ttl,ttl,size:1.5+Math.random()*2.6,color:['#785239','#a6815e','#583c2d','#c3a17b'][i%4],kind:'mud'})
+  }
+ }else sprayBudget=0;
+}
 function frame(now){let dt=last?Math.min(.1,(now-last)/1000):0;last=now;if(r.mode==='race'){acc+=dt;while(acc>=1/120){let prior=r.mode;advance(r,1/120);acc-=1/120;if(prior==='race'&&r.mode!=='race'){endRace();break}}let speed=Math.hypot(r.vx,r.vy),slip=Math.abs(Math.sin(r.heading-r.track.angle(r.p.s)));
  if(speed>45&&(r.p.d>8||slip>.13)){
   let rear={x:r.x-12*Math.cos(r.heading),y:r.y-12*Math.sin(r.heading),angle:r.heading};
@@ -159,9 +193,10 @@ function frame(now){let dt=last?Math.min(.1,(now-last)/1000):0;last=now;if(r.mod
   else if(!lastMark)lastMark=rear;
  }else lastMark=null;
  let surface=surfaceAt(r.track,r.p.s,r.p.d)?.type;
- if((r.p.d>17||r.flash>0||speed>30&&(surface==='gravel'||surface==='wet'))&&Math.random()<.75)particles.push({x:r.x-14*Math.cos(r.heading)+(Math.random()-.5)*8,y:r.y-14*Math.sin(r.heading)+(Math.random()-.5)*8,life:surface==='wet'?.24:.45,color:r.p.d>17||surface==='gravel'?'#d2b88a':surface==='wet'?'#b4d8df':'#63ffbb'})}
+ surfaceFeedback(dt,speed,surface);
+ if(surface!=='mud'&&(r.p.d>17||r.flash>0||speed>30&&surface==='gravel')&&Math.random()<.75)particles.push({x:r.x-14*Math.cos(r.heading)+(Math.random()-.5)*8,y:r.y-14*Math.sin(r.heading)+(Math.random()-.5)*8,life:.45,color:r.p.d>17||surface==='gravel'?'#d2b88a':'#63ffbb'})}
  if(ending&&!ending.shown){ending.elapsed=Math.min(ending.duration,ending.elapsed+dt);if(ending.elapsed>=ending.duration){ending.shown=true;resultUntil=performance.now()+240;$('result').hidden=false}}
- particles=particles.filter(z=>{z.life-=dt;z.x+=(z.vx||0)*dt;z.y+=(z.vy||0)*dt;return z.life>0});marks=marks.filter(m=>{m.life-=dt;return m.life>0}).slice(-160);updateHUD();draw();requestAnimationFrame(frame)}
+ particles=particles.filter(z=>{z.life-=dt;z.x+=(z.vx||0)*dt;z.y+=(z.vy||0)*dt;if(z.kind==='mud'){z.vx*=Math.pow(.15,dt);z.vy*=Math.pow(.15,dt)}return z.life>0}).slice(-220);marks=marks.filter(m=>{m.life-=dt;return m.life>0}).slice(-160);updateHUD();draw();requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{last=0;acc=0;if(document.hidden)silenceMotor()});
 let firstMissing=circuits.findIndex(tr=>typeof records[tr.id]!=='number');
 select(Number.isInteger(campaign)&&campaign>=0&&campaign<circuits.length?campaign:Math.max(0,firstMissing),campaignRound);requestAnimationFrame(frame);

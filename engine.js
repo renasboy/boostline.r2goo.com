@@ -15,44 +15,70 @@ export const tracks=[
 export const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Per-circuit, simulated difficulty tiers: [deadline, boosts, gold, silver].
 const roundTuning={
- launch:[[9.0,7,5.7,7.1],[8.0,6,5.9,6.8],[7.0,5,6.5,6.7],[7.0,5,6.3,6.5],[7.0,5,5.9,6.4],[7.0,5,6.4,6.6]],
- sweeper:[[7.8,6,5.2,6.5],[7.2,5,5.7,6.4],[6.8,5,6.0,6.4],[6.8,5,6.0,6.4],[6.8,5,6.0,6.4],[6.8,5,6.0,6.4]],
- momentum:[[10.2,9,8.0,9.2],[9.7,8,7.9,8.8],[9.2,7,8.2,8.5],[9.2,7,8.2,8.5],[9.2,7,8.1,8.5],[9.2,7,8.6,8.8]],
- hairpin:[[11.7,11,10.2,11.0],[11.4,10,10.2,10.7],[11.2,10,10.2,10.4],[11.2,10,10.5,10.7],[11.2,10,10.7,10.9],[11.2,10,10.5,10.7]],
- overpass:[[10.8,11,9.3,10.2],[10.5,10,9.3,10.0],[10.2,10,9.5,9.8],[10.2,10,9.6,9.8],[10.2,10,9.5,9.8],[10.2,10,9.5,9.8]],
+ launch:[[9.0,7,6.0,7.1],[8.0,6,6.2,6.8],[7.4,6,6.8,7.0],[7.4,6,6.3,6.5],[7.4,6,6.0,6.4],[7.4,6,6.4,6.6]],
+ sweeper:[[7.8,6,5.2,6.5],[7.2,5,5.9,6.4],[6.8,5,6.1,6.4],[6.8,5,6.1,6.4],[6.8,5,6.2,6.4],[6.8,5,6.1,6.4]],
+ momentum:[[10.2,9,8.0,9.2],[9.8,8,7.9,8.8],[9.6,8,8.2,8.5],[9.6,8,9.1,9.3],[9.6,8,8.2,8.5],[9.6,8,8.6,8.8]],
+ hairpin:[[11.7,11,10.2,11.0],[11.4,10,10.2,10.7],[11.2,10,10.2,10.4],[11.2,10,10.5,10.7],[11.2,10,10.7,10.9],[11.2,10,10.6,10.8]],
+ overpass:[[11.1,11,9.3,10.2],[10.9,10,9.3,10.0],[10.7,10,9.5,9.8],[10.7,10,10.1,10.3],[10.7,10,9.5,9.8],[10.7,10,9.6,9.8]],
  canyon:[[11.5,11,9.8,10.6],[11.3,10,10.1,10.6],[11.1,10,10.1,10.4],[11.1,10,10.5,10.7],[11.1,10,10.6,10.8],[11.1,10,10.1,10.4]],
- chicane:[[11.1,11,9.4,10.4],[10.7,10,9.3,10.0],[10.5,9,9.7,9.9],[10.5,9,10.0,10.2],[10.5,9,9.4,9.9],[10.5,9,9.7,9.9]],
- switchbacks:[[12.2,13,11.1,11.8],[11.9,12,11.0,11.5],[11.5,11,10.9,11.2],[11.5,11,10.9,11.2],[11.5,11,10.9,11.2],[11.5,11,11.0,11.2]],
- viaduct:[[16.1,14,14.0,15.1],[15.9,13,14.6,15.2],[15.7,13,14.5,14.9],[15.7,13,14.7,14.9],[15.7,13,15.1,15.3],[15.7,13,14.9,15.1]],
- crossfire:[[15.0,15,13.7,14.5],[14.6,14,13.5,14.1],[14.2,13,13.3,13.8],[14.2,13,13.4,13.8],[14.2,13,13.3,13.8],[14.2,13,13.3,13.8]],
+ chicane:[[11.1,11,9.4,10.4],[10.7,10,9.3,10.0],[10.5,9,9.7,9.9],[10.5,9,10.0,10.2],[10.5,9,9.6,9.9],[10.5,9,9.7,9.9]],
+ switchbacks:[[12.2,13,11.1,11.8],[11.9,12,11.0,11.5],[11.6,11,10.9,11.2],[11.6,11,10.9,11.2],[11.6,11,11.0,11.2],[11.6,11,11.0,11.2]],
+ viaduct:[[16.1,14,14.5,15.1],[15.9,13,14.9,15.2],[15.7,13,15.2,15.4],[15.7,13,14.7,14.9],[15.7,13,15.2,15.4],[15.7,13,14.9,15.1]],
+ crossfire:[[15.0,15,13.7,14.5],[14.6,14,13.5,14.1],[14.4,14,13.3,13.8],[14.4,14,13.9,14.1],[14.4,14,13.8,14.0],[14.4,14,13.8,14.0]],
  technical:[[15.8,14,14.2,15.0],[15.6,14,14.5,15.0],[15.4,14,14.5,14.7],[15.4,14,14.8,15.0],[15.4,14,14.3,14.7],[15.4,14,14.3,14.7]],
- finale:[[15.4,16,13.8,14.7],[15.1,15,13.7,14.4],[14.8,14,13.7,14.1],[14.8,14,13.7,14.1],[14.8,14,13.6,14.1],[14.8,14,13.8,14.1]]
+ finale:[[15.6,16,14.2,14.7],[15.4,15,13.9,14.4],[15.2,14,14.4,14.6],[15.2,14,14.6,14.8],[15.2,14,13.7,14.1],[15.2,14,14.8,15.0]]
 };
 // Hazards stay fixed for a given round and circuit, including every retry.
 const surfaces={
- oil:{grip:.53,drag:0,length:42,preferred:132},
- gravel:{grip:.91,drag:17,length:52,preferred:188},
- wet:{grip:.72,drag:3,length:72,preferred:145}
+ oil:{grip:.40,drag:0,speedDrag:0,length:40},
+ gravel:{grip:1,drag:31,speedDrag:.17,length:46},
+ mud:{grip:.55,drag:24,speedDrag:.105,length:58}
 };
 export function hazardLayout(round){return round<5?round:5+(round-5)%3}
+function bendBetween(tr,a,b){let sum=0,last=tr.angle(a);for(let d=a+5;d<=b;d+=5){let v=tr.angle(d);sum+=Math.abs(Math.atan2(Math.sin(v-last),Math.cos(v-last)));last=v}return sum}
+function minSafe(tr,a,b){let safe=210;for(let s=a;s<=b;s+=5)safe=Math.min(safe,tr.safe(s));return safe}
 export function makeHazards(track,round){
  const layout=hazardLayout(round);if(layout===1)return [];
- const plans=[['oil',.5]];if(layout>=3)plans.push(['gravel',.26]);if(layout>=4)plans.push(['wet',.79]);if(layout>=5)plans.push(['oil',.65]);
- // Learned positions remain for rounds 2–4. Master layouts rearrange hazards.
- const variants=[[.42,.19,.80,.62],[.68,.37,.19,.86],[.27,.55,.80,.43]];
+ const variants=[[.42,.19,.80,.62],[.68,.37,.19,.86],[.27,.55,.80,.43]],goals=layout>=5?variants[layout-5]:[.5,.26,.79,.65];
  const zones=[];
- for(let i=0;i<plans.length;i++){
-  const [type,fraction]=plans[i],surface=surfaces[type],half=surface.length*(track.id==='technical'?.75:1)/2,goal=layout>=5?variants[layout-5][i]:fraction;
-  let best=null,score=Infinity;
-  for(let at=half+65;at<track.L-half-65;at+=5){
-   if(zones.some(z=>at+half+48>z.start&&at-half-48<z.end))continue;
-   if(track.bridges.some(b=>Math.abs(at-b.under)<half+b.underHalf+18||Math.abs(at-b.over)<half+b.half+18))continue;
-   const safe=track.safe(at),value=Math.abs(at/track.L-goal)*3+Math.abs(safe-surface.preferred)/95+(type!=='gravel'&&safe>188?.5:0);
-   if(value<score){score=value;best=at}
+ function choose(type,goal,lengths,minGap=38){
+  const surface=surfaces[type];let best=null;
+  for(const length of lengths){let score=Infinity;
+   for(let start=85;start+length<track.L-26;start+=5){
+    const end=start+length,at=(start+end)/2,half=length/2;
+    if(zones.some(z=>end+minGap>z.start&&start-minGap<z.end))continue;
+    if(track.bridges.some(b=>Math.abs(at-b.under)<half+b.underHalf+20||Math.abs(at-b.over)<half+b.half+20))continue;
+    let value=Math.abs(at/track.L-goal)*3;
+    if(type==='gravel'){
+     // Gravel must be both on a straight and well away from the next braking zone.
+     const sweep=bendBetween(track,start,end),after=Math.min(end+65,track.L);
+     if(sweep>.18||minSafe(track,start,end)<185||minSafe(track,end,after)<183||bendBetween(track,end,after)>.32)continue;
+     value+=sweep*2;
+    }else if(type==='oil'){
+     // The approaching bend must be tighter than the oily approach itself.
+     if(end+55>track.L)continue;
+     const ahead=minSafe(track,end+8,end+58),before=minSafe(track,start-5,end-10);
+     if(ahead>=163||before<ahead+13)continue;
+     value+=Math.abs(ahead-137)/75;
+    }else{
+     // Mud should require cornering without placing it on the tightest possible apex.
+     const safe=minSafe(track,start,end);
+     if(safe>157||bendBetween(track,start,end)<.19)continue;
+     value+=Math.abs(safe-125)/80;
+    }
+    if(value<score){score=value;best={type,start,end,grip:surface.grip,drag:surface.drag,speedDrag:surface.speedDrag}}
+   }
+   if(best)break;
   }
-  if(best!==null)zones.push({type,start:best-half,end:best+half,grip:surface.grip,drag:surface.drag});
+  if(best)zones.push(best);
+  return best;
  }
- return zones.sort((a,b)=>a.start-b.start);
+ // Reserve the straight first, even before gravel is introduced, so oil retains its position.
+ choose('gravel',goals[1],[46,38]);
+ choose('oil',goals[0],[40,34]);
+ if(layout>=4)choose('mud',goals[2],[58,48,38]);
+ if(layout>=5)choose('oil',goals[3],[40,34],26);
+ return zones.filter(z=>layout>=3||z.type!=='gravel').sort((a,b)=>a.start-b.start);
 }
 export function surfaceAt(track,s,d=0){
  if(d>24)return null;
@@ -60,6 +86,8 @@ export function surfaceAt(track,s,d=0){
 }
 function blend(z,s){return Math.max(0,Math.min(1,(s-z.start)/6,(z.end-s)/6))}
 export function roadGrip(track,s,d=0){const z=surfaceAt(track,s,d);return z?1-(1-z.grip)*blend(z,s):1}
+// Estimated grip ahead includes the short post-slick recovery zone.
+function advisoryGrip(track,s){let grip=roadGrip(track,s);for(const z of track.hazards||[])if(z.type==='oil'&&s>z.end&&s<z.end+78)grip=Math.min(grip,1-(1-z.grip)*(1-(s-z.end)/78));return grip}
 export function roundTrack(track,round){
  const tier=cl(Math.floor(Number(round)||1),1,4),layout=hazardLayout(Math.max(1,Math.floor(Number(round)||1))),hazards=makeHazards(track,layout);
  if(tier===1)return {...track,tier,layout,hazards};
@@ -89,16 +117,19 @@ export function makeTrack(track){
  const bounds={minX:Math.min(...path.map(p=>p.x)),maxX:Math.max(...path.map(p=>p.x)),minY:Math.min(...path.map(p=>p.y)),maxY:Math.max(...path.map(p=>p.y))};
  return {...track,path,L,point,angle,safe,nearest,bridges,bounds};
 }
-export function createRace(track){let {x,y}=track.path[0];return {track,x,y,vx:0,vy:0,fuel:track.boosts,t:0,p:track.nearest(x,y,0),mode:'ready',offtime:0,flash:0,stoppedFor:0,heading:track.angle(0)}}
+export function createRace(track){let {x,y}=track.path[0];return {track,x,y,vx:0,vy:0,fuel:track.boosts,t:0,p:track.nearest(x,y,0),mode:'ready',offtime:0,flash:0,stoppedFor:0,oilCarry:0,heading:track.angle(0)}}
 export function boost(r){if(!['ready','race'].includes(r.mode)||r.fuel===0)return false; r.mode='race';let a=r.track.angle(r.p.s);r.vx+=Math.cos(a)*57;r.vy+=Math.sin(a)*57;let speed=Math.hypot(r.vx,r.vy);if(speed>270){r.vx*=270/speed;r.vy*=270/speed}r.fuel--;r.flash=.23;return true}
 export function advance(r,dt){
  if(r.mode!=='race')return;
  let oldS=r.p.s;
  let speed=Math.hypot(r.vx,r.vy),a=r.track.angle(r.p.s),tx=Math.cos(a),ty=Math.sin(a),nx=-ty,ny=tx;
  let offset=(r.x-r.p.x)*nx+(r.y-r.p.y)*ny,vn=r.vx*nx+r.vy*ny;
- let grip=roadGrip(r.track,r.p.s,r.p.d),z=surfaceAt(r.track,r.p.s,r.p.d);
+ let z=surfaceAt(r.track,r.p.s,r.p.d),mix=z?blend(z,r.p.s):0;
+ // A tyre coated in oil remains slippery beyond the visible puddle.
+ if(z?.type==='oil')r.oilCarry=Math.max(r.oilCarry||0,mix);else r.oilCarry=Math.max(0,(r.oilCarry||0)-dt/.48);
+ let grip=Math.min(roadGrip(r.track,r.p.s,r.p.d),1-.60*r.oilCarry);
  let strength=260*cl(1-Math.max(0,r.p.d-17)/70,.3,1)*grip,force=cl((-30*offset-7*vn)*grip,-strength,strength);
- let friction=11+.045*speed+(z?z.drag*blend(z,r.p.s):0)+(r.p.d>17?48+1.1*(r.p.d-17)+.45*speed:0);
+ let friction=11+.045*speed+(z?(z.drag+z.speedDrag*speed)*mix:0)+(r.p.d>17?48+1.1*(r.p.d-17)+.45*speed:0);
  let dv=Math.min(speed,friction*dt);if(speed>0){r.vx*=1-dv/speed;r.vy*=1-dv/speed}
  r.vx+=nx*force*dt;r.vy+=ny*force*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;r.p=r.track.nearest(r.x,r.y,r.p.idx);r.t+=dt;
  if(r.p.d>17)r.offtime+=dt;
@@ -113,5 +144,5 @@ export function advance(r,dt){
  r.stoppedFor=stopped?r.stoppedFor+dt:0;
  if(r.stoppedFor>=.55){r.mode='empty';r.vx=0;r.vy=0;}
 }
-export function target(r){let s=Math.hypot(r.vx,r.vy),a=210;for(let d=0;d<Math.max(85,s*.9);d+=5)a=Math.min(a,r.track.safe(r.p.s+d)*Math.sqrt(roadGrip(r.track,r.p.s+d)));return a}
+export function target(r){let s=Math.hypot(r.vx,r.vy),a=210;for(let d=0;d<Math.max(85,s*.9);d+=5)a=Math.min(a,r.track.safe(r.p.s+d)*Math.sqrt(advisoryGrip(r.track,r.p.s+d)));return a}
 export function medal(track,t){return t<=track.gold?'gold':t<=track.silver?'silver':t<=track.limit?'bronze':null}

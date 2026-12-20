@@ -2,6 +2,25 @@
 
 All notable changes to Boostline are documented here.
 
+## [0.10] — Improved oil, gravel and mud
+
+### Changed
+- Reworked oil patches into irregular, rounded, translucent liquid puddles with sheen, splashes and droplets.
+- Placed oil on approaches to curves instead of after them; increased slipperiness and added temporary lingering grip loss after leaving the oil.
+- Restricted gravel to fast straight sections, with a buffer before turns, so it cannot help players negotiate corners.
+- Increased gravel resistance, with stronger momentum loss at higher speeds.
+- Replaced wet-road sections with **mud**, combining the speed loss of gravel with the reduced traction of oil.
+- Recalibrated hazard layouts, round timing and boost budgets without adding steering controls.
+
+### Added
+- Oil and mud leave visible tire marks on the road for the remainder of an attempt.
+- Mud flies from the rear wheels; spraying intensifies when the player boosts while in mud.
+- Surface-specific wheel/skid audio and updated layout-specific best times.
+
+### Validation
+- Automated tests covered all 84 circuit/layout combinations and 168 naive strategy trials.
+- Controlled physics checks confirmed lingering oil slip, gravel speed loss, and mud's combined drag and reduced grip.
+
 ## [0.9] — Progressive road hazards
 
 ### Added
