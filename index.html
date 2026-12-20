@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101b21"><meta name="description" content="One-touch precision racing. Time your boosts, master every corner, and win medals."><title>Boostline</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<main id="game" class="game">
+<header><div class="brand">BOOST<span>LINE</span></div><div class="utilities"><button id="sound" class="icon-btn" type="button" aria-label="Enable sound" aria-pressed="false" title="Sound off">🔇</button><button id="fullscreen" class="icon-btn" type="button" aria-label="Enter fullscreen" title="Fullscreen"><span aria-hidden="true">⛶</span></button></div></header>
+<nav class="tracks" aria-label="Select circuit" id="tracks"></nav>
+<section class="main">
+<div class="side">
+<div class="stats">
+<div class="stat"><span>TIME LEFT</span><strong id="time">13.0</strong><small>seconds</small></div>
+<div class="stat"><span>BOOSTS</span><strong id="fuel">12</strong><div id="pips" class="pips"></div></div>
+<div class="stat"><span>SPEED</span><strong id="speed">0</strong><small id="limit">Target ≤ 210</small></div>
+</div>
+<div class="targets" aria-label="Medal time targets" id="targets"></div>
+</div>
+<div class="board"><canvas id="canvas" width="720" height="445" aria-label="Race track — tap to boost"></canvas><div class="result" id="result" hidden><div id="resultIcon" class="result-icon"></div><h1 id="resultTitle"></h1><p id="resultText"></p><p id="resultExtra"></p><div class="result-actions"><button id="again" class="secondary">Try again</button><button id="next" class="primary">Next circuit</button></div></div></div>
+<div class="bottom">
+<div class="progress"><b id="progress"></b></div>
+<div class="status"><span id="status">Tap BOOST to begin.</span><span id="percent">0%</span></div>
+<div class="controls"><button id="boost" class="primary"><span aria-hidden="true">⚡</span> BOOST</button><button id="restart" class="secondary" aria-label="Restart race">↻ Restart</button></div>
+<p class="hint">Tap the track, use BOOST or press Space. Coast before tight corners.</p>
+</div>
+</section>
+</main><script type="module" src="game.js"></script>
+</body></html>
